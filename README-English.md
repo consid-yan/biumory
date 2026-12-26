@@ -1,107 +1,99 @@
-# Fork: Biu Music Player
-https://github.com/WMsans/biu-tauri/tree/master
+# Biumory
 
-## ⚠️ Warning
-This project is a fork of the original Biu Music Player. Please note that this fork is not affiliated with Bilibili or any other entity. All rights to the Bilibili brand and trademarks belong to their respective owners.
+> **Every listen, a memory.**
 
-## 📌 About This Fork
-This project is a fork of the original Biu Music Player. The fork aims to provide a more stable and feature-rich experience while maintaining the core functionality of the original project. The fork is not affiliated with Bilibili or any other entity. All rights to the Bilibili brand and trademarks belong to their respective owners.
+Biumory is a cross-platform desktop music player built around Bilibili's public APIs. It aims to combine a lightweight listening experience with personal listening history, music analytics, personal charts, and annual listening recaps.
 
-<p align="center">
-  <img src="./screenshots/logo.svg" alt="Biu logo" width="120" />
-</p>
-<p align="center">
-  A music player based on Bilibili's API.
-</p>
-<p align="center">
-  Not affiliated with Bilibili or any other entity.
-</p>
-<p align="center">
-  <a href="https://github.com/WMsans/biu-tauri/releases">
-    <img src="https://badgen.net/github/tag/wood3n/biu?label=最新版本&color=blueviolet" alt="Latest Version" />
-  </a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-orange.svg" alt="License" /></a>
-</p>
+[简体中文](README.md) · [Releases](https://github.com/consid-yan/biumory/releases) · [Issues](https://github.com/consid-yan/biumory/issues)
 
-<table>
-  <tr>
-    <td width="50%" align="center">
-      <img src="./screenshots/home.png" alt="home" width="100%" />
-    </td>
-    <td width="50%" align="center">
-      <img src="./screenshots/main.png" alt="main" width="100%" />
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center">
-      <img src="./screenshots/download.png" alt="download" width="100%" />
-    </td>
-    <td width="50%" align="center">
-      <img src="./screenshots/settings.png" alt="settings" width="100%" />
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center">
-      <img src="./screenshots/playlist.png" alt="playlist" width="100%" />
-    </td>
-    <td width="50%" align="center">
-      <p> mini player</p>
-      <img src="./screenshots/mini.png" alt="mini" width="100%" />
-    </td>
-  </tr>
-</table>
+## Project Status
 
-## 📌 Features
-- A modern and intuitive user interface
-- Support for multiple audio formats
-- Integration with Bilibili's API for video and audio content
-- Customizable settings and preferences
-- Regular updates and bug fixes
+Biumory is in early development. It is directly based on [WMsans/biu-tauri](https://github.com/WMsans/biu-tauri), a Tauri v2 port of [wood3n/biu](https://github.com/wood3n/biu).
 
-## 📌 Installation
-To install this fork, you can use the following methods:
+The project inherits the React frontend and Rust desktop backend. Its initial focus is to validate and improve the existing functionality before introducing SQLite and personal listening analytics. Independent branding, release packages, and full platform compatibility remain to be established.
 
-### 🐧 Linux (AppImage)
-1. Download the AppImage file from the [Releases](https://github.com/yourusername/yourproject/releases) page.
-2. Make the file executable by running `chmod +x biu-music-player.AppImage`.
-3. Run the file by double-clicking it or by executing it in the terminal.
+**SQLite persistence, personal music charts, and annual listening recaps are planned features, not released features.**
 
-### 🐧 Linux (DEB/RPM)
-1. Download the DEB or RPM file from the [Releases](https://github.com/yourusername/yourproject/releases) page.
-2. Install the file using your package manager (e.g., `sudo dpkg -i biu-music-player.deb` for DEB files or `sudo rpm -i biu-music-player.rpm` for RPM files).
+## Player Foundations
 
-### 🍎 macOS
-fxxk mac.
+The following capabilities are inherited from upstream and have not yet undergone comprehensive regression testing in Biumory:
 
-### 🐍 Windows
-1. Download the installer from the [Releases](https://github.com/yourusername/yourproject/releases) page.
-2. Run the installer and follow the on-screen instructions.
+- Bilibili account login, search, favourites, Watch Later, and history.
+- Online audio playback and queue management; available audio quality depends on the source and account permissions.
+- Local music, lyrics, and media download functionality.
+- Light and dark themes, appearance customisation, a mini-player, and system tray integration.
+- Playback controls and shortcuts.
 
-## 📌 System Requirements
-- **Windows**: Windows 10 / 11 (x64 / arm64)
-- **Linux**: Mainstream Linux distributions (x64 / arm64)
+## Roadmap
 
-## 📌 Architecture Selection
-- **Windows**: Go to Settings → System → About → "System type" (ARM devices select arm64, others are typically x64)
-- **Linux**: Run `uname -m`, common x86_64 corresponds to x64, aarch64 corresponds to arm64
+- [ ] Establish a reproducible build and testing baseline and address remaining Tauri migration issues.
+- [ ] Introduce SQLite with a schema for tracks, playback sessions, listening events, and database migrations.
+- [ ] Record meaningful play counts and actual listening duration, distinguishing pauses, seeks, track changes, and natural completion.
+- [ ] Build personal music charts with daily, weekly, monthly, annual, and all-time statistics.
+- [ ] Provide listening trends, frequently played tracks, and creator insights.
+- [ ] Introduce annual listening recaps.
+- [ ] Establish independent branding and releases, and validate platform compatibility.
 
-## 📌 Auto-Update
-- The application will periodically check GitHub Releases for updates and download/install them (most installation methods support this).
-- Windows portable version (portable) has limited in-app update capabilities; it's recommended to manually download updates from Releases.
+Listening analytics are intended to be based on locally stored data, with minimal disruption to the existing player. Specific measurement rules and data retention policies will be determined during implementation.
 
-## 📌 License
-This project is released under the PolyForm Noncommercial License 1.0.0 (Non-commercial License), which prohibits any commercial use. For details, see [`LICENSE`](LICENSE) (SPDX: `PolyForm-Noncommercial-1.0.0`).
+## Technology Stack
 
-## 🌟 Support
-If you like this project, please ⭐️ Star it! Also, feel free to submit Issues for feedback and discussion 🙌
+| Component | Technology |
+| --- | --- |
+| Frontend | React 19, TypeScript, HeroUI, Tailwind CSS |
+| State management | Zustand |
+| Build tooling | Rsbuild, pnpm |
+| Desktop framework | Tauri v2 |
+| Backend | Rust, Tokio, Reqwest |
+| Playback and media processing | HTMLAudioElement, FFmpeg |
+| Persistence | Existing JSON-based and other storage mechanisms; SQLite is planned |
 
-## 🙏 Acknowledgments
-- Special thanks to [SocialSisterYi/bilibili-API-collect](https://github.com/SocialSisterYi/bilibili-API-collect) for their long-term collection and organization of Bilibili APIs, which provided important references for this project.
-- Thanks to [@cjlworld](https://github.com/cjlworld) for creating and maintaining the [AUR package](https://aur.archlinux.org/packages/biu-bin) for Arch Linux users, making it easy to install and update via `paru -S biu-bin`.
+## Local Development
 
-## ⚖️ Legal Disclaimer and Usage Restrictions
-- This project is for educational and research purposes only and is prohibited from any commercial use (including but not limited to sales, paid services, advertising monetization, commercial integration, etc.).
-- This project has no official association or endorsement with Bilibili and does not use its trademarks or logos. All names and trademarks mentioned are the property of their respective rights holders.
-- Data is sourced from public APIs and personal account authorizations. Users must comply with Bilibili's Terms of Service, Community Rules, and relevant laws and regulations.
-- Prohibited actions include bypassing login/member permissions, DRM/encryption measures, or bulk scraping/malicious scraping that violate platform rules.
-- For commercial licensing or license adjustments, please contact the author. For any rights or compliance issues, please report via Issues for timely resolution.
+Prerequisites:
+
+- Node.js 22.17.1 (see `.nvmrc`)
+- pnpm 10.24.0
+- Stable Rust and Cargo
+- Platform-specific [Tauri v2 prerequisites](https://v2.tauri.app/start/prerequisites/)
+- FFmpeg for media conversion and related features
+
+```bash
+git clone https://github.com/consid-yan/biumory.git
+cd biumory
+pnpm install --frozen-lockfile
+pnpm tauri dev
+```
+
+Use `pnpm dev` to start only the frontend development server. To run the test suite and build the desktop application:
+
+```bash
+pnpm test
+pnpm tauri build
+```
+
+Successful desktop builds typically produce bundles under `src-tauri/target/release/bundle/`. The inherited project configuration may still use the Biu name; independent branding will be addressed separately.
+
+Independent Biumory builds will be published on this repository's [Releases](https://github.com/consid-yan/biumory/releases) page. Upstream installers are not Biumory releases, and automatic updates are not yet configured.
+
+## Acknowledgements and Project Lineage
+
+Biumory builds upon the work of the upstream projects and their contributors:
+
+- [wood3n/biu](https://github.com/wood3n/biu) — the original Biu music player, including its frontend, application logic, and core functionality.
+- [WMsans/biu-tauri](https://github.com/WMsans/biu-tauri) — the direct upstream project, responsible for migrating the desktop backend from Electron to Tauri v2 and Rust.
+- [SocialSisterYi/bilibili-API-collect](https://github.com/SocialSisterYi/bilibili-API-collect) — Bilibili API reference material used by upstream, subject to its own licence.
+- [cjlworld](https://github.com/cjlworld) — contributor of the AUR package for the original Biu project.
+
+Thank you to all upstream contributors. Biumory preserves the inherited Git history and copyright notices and does not claim upstream work as its own original implementation.
+
+## Contributing
+
+Bug reports, design discussions, and feature suggestions are welcome through [Issues](https://github.com/consid-yan/biumory/issues). Pull requests should describe the purpose, scope, and verification of their changes.
+
+## Licence and Usage
+
+Biumory retains the upstream [PolyForm Noncommercial License 1.0.0](LICENSE) (SPDX: `PolyForm-Noncommercial-1.0.0`). Preserve the licence and copyright notices, and use, modify, and distribute the software only within its permitted scope.
+
+Biumory is an unofficial project and is not affiliated with or endorsed by Bilibili. Users must comply with the platform's terms and applicable laws, respect the rights of copyright holders and other third parties, and refrain from circumventing login, membership, or content protection requirements or abusing platform APIs.
+
