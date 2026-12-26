@@ -1,15 +1,16 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
-  "entry": ["src/index.tsx", "electron/main.ts", "electron/preload.ts", "plugins/rsbuild-plugin-electron.ts"],
-  "project": ["src/**", "electron/**", "shared/**", "plugins/**"],
-  "ignore": ["dist/**", ".electron/**"],
+  "entry": ["src/index.tsx", "tests/**/*.test.{ts,tsx}"],
+  "project": [
+    "src/**/*.{ts,tsx,js,jsx,css}",
+    "shared/**/*.{ts,tsx,js,jsx}",
+    "tests/**/*.{ts,tsx,js,jsx}",
+    "*.config.{ts,js,mjs,cjs}"
+  ],
   "ignoreExportsUsedInFile": {
     "interface": true,
     "type": true
   },
-  "ignoreDependencies": ["@tailwindcss/postcss"],
-  "ignoreFiles": ["dist/**", "public/**", ".electron/**"],
-  "include": ["files", "dependencies", "exports"],
   "includeEntryExports": true,
   "tags": ["-lintignore"]
 }
