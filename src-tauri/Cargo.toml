@@ -1,21 +1,13 @@
 [package]
-name = "biu-tauri"
-version = "1.13.0"
-description = "music application based on bilibili api"
-authors = ["wood3n", "wmsans"]
+name = "biumory"
+version = "0.1.0"
+description = "A desktop music player for Bilibili"
+authors = ["wood3n", "wmsans", "consid-yan"]
 license = "PolyForm-Noncommercial-1.0.0"
-repository = "https://github.com/wood3n/biu.git"
-homepage = "https://github.com/wood3n/biu#readme"
+repository = "https://github.com/consid-yan/biumory"
+homepage = "https://github.com/consid-yan/biumory#readme"
 edition = "2021"
-keywords = [
-  "music",
-  "music desktop application",
-  "bilibili music application",
-  "frontend",
-  "react",
-  "typescript",
-  "tauri"
-]
+keywords = ["music-player", "bilibili", "music-analytics", "desktop", "tauri"]
 rust-version = "1.77.2"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
@@ -36,21 +28,27 @@ tauri-plugin-log = "2"
 tauri-plugin-dialog = "2.4.2"
 tauri-plugin-shell = "2.3.3"
 tauri-plugin-http = "2.5.4"
-reqwest = { version = "0.12.25", default-features = false, features = ["rustls-tls", "json", "stream", "cookies"] }
+reqwest = { version = "0.13.5", default-features = false, features = [
+  "rustls",
+  "json",
+  "stream",
+  "cookies",
+  "query",
+  "form"
+] }
+reqwest_cookie_store = "0.10.0"
 tokio = { version = "1.48.0", features = ["fs", "io-util", "process"] }
 font-kit = "0.14.3"
-open = "5.3.3"
 futures-util = "0.3.31"
 urlencoding = "2.1.3"
 uuid = { version = "1.19.0", features = ["v4", "fast-rng"] }
 thiserror = "2.0.17"
 anyhow = "1.0.100"
 md5 = "0.8.0"
-lofty = "0.22"
-reqwest_cookie_store = "0.9.0"
+lofty = "0.26.0"
 tauri-plugin-single-instance = "2.3.6"
 tauri-plugin-global-shortcut = "2.3.1"
-mimalloc = "0.1.48"
+mimalloc = "3.7.3"
 url = "2.5.7"
 
 [profile.release]

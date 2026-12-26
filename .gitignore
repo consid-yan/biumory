@@ -1,5 +1,3 @@
-.DS_Store
-
 # Logs
 logs
 *.log
@@ -7,7 +5,6 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 lerna-debug.log*
-
 
 # Runtime data
 pids
@@ -105,6 +102,10 @@ dist
 electron-builder
 api.example.json
 .electron
+
+# JetBrains IDEs
+.idea/
+*.iml
 
 .trae
 .vscode/mcp.json

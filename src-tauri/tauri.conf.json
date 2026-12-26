@@ -1,7 +1,7 @@
 {
-  "productName": "Biu",
-  "version": "1.6.1",
-  "identifier": "com.biu.app",
+  "productName": "Biumory",
+  "version": "0.1.0",
+  "identifier": "com.biumory.app",
   "build": {
     "frontendDist": "../dist/web",
     "devUrl": "http://localhost:5173",
@@ -11,7 +11,7 @@
   "app": {
     "windows": [
       {
-        "title": "Biu",
+        "title": "Biumory",
         "width": 800,
         "height": 600,
         "resizable": true,
