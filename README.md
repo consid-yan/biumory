@@ -1,321 +1,136 @@
-<h1 align="center">【Fork】Biu 音乐播放器</h1>
+# Biumory
 
-> ⚠️ **关于此 Fork (About this Fork)**
->
-> 本项目是 [wood3n/biu](https://github.com/wood3n/biu) 的 Fork 版本。
->
-> **Fork 目的 / Purpose:**
-> 此分支的主要目的是个人学习与研究Tauri V2后端，在尽可能少的修改前端代码的同时减少内存和CPU使用。
->
-> **Fork Modifications:**
-> * 使用Tauri V2 和 Rust 重写后端
+> **Every listen, a memory.** 每一次聆听，都是一段记忆。
 
-<p align="center">
-  <img src="./screenshots/logo.svg" alt="Biu logo" width="120" />
-</p>
-<p align="center">
-  基于哔哩哔哩（B 站）公开接口的跨平台桌面音乐播放器 🎧🎶
-</p>
-<p align="center">
-  非官方项目，与哔哩哔哩无任何官方关联或背书
-</p>
-<p align="center">
-  <a href="https://github.com/WMsans/biu-tauri/releases">
-    <img src="https://badgen.net/github/tag/wood3n/biu?label=最新版本&color=blueviolet" alt="Latest Version" />
-  </a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-orange.svg" alt="License" /></a>
-</p>
+Biumory 是一款基于哔哩哔哩公开接口的跨平台桌面音乐播放器，致力于在轻量化播放体验的基础上，探索个人听歌记录、音乐偏好分析、听歌榜单与年度总结。
 
-<table>
-  <tr>
-    <td width="50%" align="center">
-      <img src="./screenshots/home.png" alt="home" width="100%" />
-    </td>
-    <td width="50%" align="center">
-      <img src="./screenshots/main.png" alt="main" width="100%" />
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center">
-      <img src="./screenshots/download.png" alt="download" width="100%" />
-    </td>
-    <td width="50%" align="center">
-      <img src="./screenshots/fullscreen.jpg" alt="fullscreen" width="100%" />
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center">
-      <img src="./screenshots/playlist.png" alt="playlist" width="100%" />
-    </td>
-    <td width="50%" align="center">
-      <p> mini 播放器</p>
-      <img src="./screenshots/mini.jpg" alt="mini" width="100%" />
-    </td>
-  </tr>
-</table>
+[English](README-English.md) · [Releases](https://github.com/consid-yan/biumory/releases) · [Issues](https://github.com/consid-yan/biumory/issues)
 
----
+## 项目状态
 
-## 🛠️ 本地开发与构建 (Build & Run)
+Biumory 目前处于早期开发阶段，直接基于 [WMsans/biu-tauri](https://github.com/WMsans/biu-tauri)，后者是 [wood3n/biu](https://github.com/wood3n/biu) 的 Tauri v2 移植版本。
 
-如果你想在本地运行或编译此 Fork 版本，请按照以下步骤操作：
+本项目继承了上游的 React 前端和 Rust 桌面后端。现阶段优先验证与完善现有功能，再逐步引入 SQLite 和个人听歌分析功能。独立品牌界面、安装包和完整的平台兼容性仍有待完善。
 
-### 1. 环境准备 (Prerequisites)
-请确保你的系统已安装以下环境：
-- **Node.js**: 建议使用最新的 LTS 版本。
-- **pnpm**: 本项目使用 pnpm 作为包管理器 (`npm install -g pnpm`)。
-- **Rust & Cargo**: Tauri 开发必须环境 (请参考 [Tauri 前置要求](https://tauri.app/v1/guides/getting-started/prerequisites))。
+**SQLite 持久化、听歌榜单和年度总结目前均为计划功能，并非已经发布的功能。**
 
-### 2. 安装依赖 (Install Dependencies)
-在项目根目录下运行：
+## 播放器基础功能
+
+以下功能来自上游实现，Biumory 尚未完成独立的全面回归测试：
+
+- Bilibili 账号登录、搜索、收藏夹、稍后再看与历史记录。
+- 在线音频播放及播放队列管理；音质取决于音源和账号权限。
+- 本地音乐、歌词和媒体下载相关功能。
+- 深浅色主题、自定义外观、迷你播放器和系统托盘。
+- 播放控制与快捷键。
+
+## 界面预览
+
+以下为从上游继承的 Biu / Biu-Tauri 界面截图，仅用于展示当前的界面基础，并非 Biumory 新增听歌统计功能的效果图。
+
+<details>
+<summary>查看上游界面截图</summary>
+
+| 首页 | 播放主界面 |
+| --- | --- |
+| ![上游首页](screenshots/home.png) | ![上游播放主界面](screenshots/main.png) |
+| 下载管理 | 全屏播放 |
+| ![上游下载管理](screenshots/download.png) | ![上游全屏播放](screenshots/fullscreen.jpg) |
+| 播放列表 | 迷你播放器 |
+| ![上游播放列表](screenshots/playlist.png) | ![上游迷你播放器](screenshots/mini.jpg) |
+
+</details>
+
+## 开发路线图
+
+- [ ] 建立可重复的构建和测试基线，完善 Tauri 移植中的遗留接口。
+- [ ] 引入 SQLite，设计曲目、播放会话、收听事件及数据库迁移机制。
+- [ ] 记录有效播放次数和实际收听时长，区分暂停、跳转、切歌与自然播放结束。
+- [ ] 实现个人听歌榜单，支持日、周、月、年度及累计统计。
+- [ ] 实现听歌趋势、常听曲目与创作者等个人音乐洞察。
+- [ ] 实现年度听歌总结。
+- [ ] 完善独立品牌、发布流程与平台兼容性验证。
+
+设计目标是让听歌统计以本地数据为基础，并尽可能减少对现有播放器逻辑的侵入。具体统计规则与数据保留策略将在实现阶段确定。
+
+## 技术栈
+
+| 模块 | 技术 |
+| --- | --- |
+| 前端 | React 19、TypeScript、HeroUI、Tailwind CSS |
+| 状态管理 | Zustand |
+| 构建工具 | Rsbuild、pnpm |
+| 桌面框架 | Tauri v2 |
+| 后端 | Rust、Tokio、Reqwest |
+| 播放与媒体处理 | HTMLAudioElement、FFmpeg |
+| 持久化 | 当前为 JSON 等现有存储机制；计划引入 SQLite |
+
+## 平台与发布状态
+
+| 平台 | 当前状态 |
+| --- | --- |
+| Windows | 上游发布工作流包含 Windows 构建；Biumory 尚未独立验证。 |
+| Linux | 上游发布工作流包含 Ubuntu 22.04 构建；其他发行版与架构尚待验证。 |
+| macOS | 属于跨平台支持目标；当前继承的发布工作流未包含 macOS，兼容性尚待验证。 |
+
+独立安装包、自动更新和 Arch Linux 等第三方软件包将在验证后分别处理。原版 Biu 和 Biu-Tauri 的安装包及 AUR 软件包并非 Biumory 发布产物，请勿混用。
+
+当前 `package.json`、`src-tauri/Cargo.toml`、`src-tauri/tauri.conf.json` 和 `PKGBUILD` 仍包含上游名称、版本或仓库信息；Tauri 应用标识仍为 `com.biu.app`。在独立发布前需要统一这些元数据，并验证安装、数据目录隔离和升级行为。
+
+## 本地开发
+
+环境准备：
+
+- Node.js 22.17.1（参见 `.nvmrc`）
+- pnpm 10.24.0
+- Rust stable 与 Cargo
+- 对应操作系统的 [Tauri v2 构建依赖](https://v2.tauri.app/start/prerequisites/)
+- 可用的 FFmpeg（媒体转换等功能需要）
+
 ```bash
-pnpm install
-```
-### 3. 开发模式运行 (Development)
-启动本地开发环境（包含前端热更新与 Tauri 窗口）：
-```bash
-# 启动 Tauri 桌面应用开发模式
+git clone https://github.com/consid-yan/biumory.git
+cd biumory
+pnpm install --frozen-lockfile
 pnpm tauri dev
 ```
->注意：pnpm dev (即 rsbuild dev) 仅启动前端服务，如果需要调试桌面端 API，请使用 pnpm tauri dev。
-### 4. 构建生产版本 (Build)
-打包生成适用于你当前系统的安装包：
-```bash
-pnpm tauri build
-```
-构建完成后，安装包将位于 ```src-tauri/target/release/bundle/``` 目录下。
-### 5. 其他命令
-- 代码检查与格式化:
-```bash
-# 运行 ESLint
-pnpm run lint-staged
-# 运行 Knip 检查无用文件
-pnpm knip
-```
-- 测试:
+
+仅启动前端开发服务器可使用 `pnpm dev`。测试、静态检查与桌面打包命令（尚未完成本项目的全量验证）：
+
 ```bash
 pnpm test
+pnpm knip
+cargo check --manifest-path src-tauri/Cargo.toml
+pnpm tauri build
 ```
-## ✨ 特色功能
-- 🎼 支持登录 Bilibili 并获取收藏夹、稍后再看、历史记录等信息
-- 🎧 高品质音频播放，优先拉取更高码率音频流（如无损 Flac，192K/Hi-Res）
-- 🔥 支持视频文件以及提取视频中的音频下载；支持收藏夹视频批量下载
-- 🧩 轻量界面，内置浅色和深色主题，同时可自定义部分主题样式，细腻的滚动与动效体验
-- 💿 系统托盘与最小化隐藏，便捷控制播放
-- 🍃 支持 mini 播放器模式，占用系统资源少，同时保留主窗口功能
-- ♻️ 安装包支持自动检测更新，始终保持最新体验
 
-## 下载和使用
-- 下载页面：[GitHub Releases](https://github.com/WMsans/biu-tauri/releases)
-- 快速选择：
-  - <img alt="Windows" src="https://img.shields.io/badge/Windows-0078D6?logo=windows&logoColor=white" /> 优先选安装包 `win-setup`；需要免安装/无管理员权限选 `win-portable`
-  - <img alt="macOS" src="https://img.shields.io/badge/macOS-000000?logo=apple&logoColor=white" /> 优先选 `dmg`；需要脚本/自动化分发可选 `zip`
-  - <img alt="Linux" src="https://img.shields.io/badge/Linux-FCC624?logo=linux&logoColor=000000" /> 优先选 `AppImage`；偏好包管理器可选 `deb`/`rpm`；Arch Linux 用户可选 AUR
-- 常见产物对比如下（`<version>` 为版本号，`<arch>` 常见为 `x64`/`arm64`）：
+打包成功后的产物通常位于 `src-tauri/target/release/bundle/`。当前继承的项目配置可能仍使用 Biu 名称，独立品牌配置将在后续调整。
 
-<table>
-  <thead>
-    <tr>
-      <th align="left">系统</th>
-      <th align="left">推荐下载</th>
-      <th align="left">优点</th>
-      <th align="left">限制</th>
-      <th align="left">文件名示例</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <img alt="Windows" src="https://img.shields.io/badge/Windows-10%2F11-0078D6?logo=windows&logoColor=white" />
-        <br />
-        <code>x64</code>/<code>arm64</code>
-      </td>
-      <td>
-        安装包（NSIS）
-        <br />
-        <code>win-setup</code>
-      </td>
-      <td>
-        一键安装/卸载、开始菜单/桌面快捷方式<br />
-        通常兼容性最好、适合长期使用<br />
-        自动更新支持更完整
-      </td>
-      <td>
-        需要安装到磁盘（非免安装）<br />
-        可能触发系统权限/安全提示
-      </td>
-      <td>
-        <code>Biu-&lt;version&gt;-win-setup-x64.exe</code><br />
-        <code>Biu-&lt;version&gt;-win-setup-arm64.exe</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <img alt="Windows" src="https://img.shields.io/badge/Windows-10%2F11-0078D6?logo=windows&logoColor=white" />
-        <br />
-        <code>x64</code>/<code>arm64</code>
-      </td>
-      <td>
-        免安装版（Portable）
-        <br />
-        <code>win-portable</code>
-      </td>
-      <td>
-        解压/下载即用，不改系统配置<br />
-        适合U盘/临时环境/无管理员权限
-      </td>
-      <td>
-        应用内自动更新受限，通常需要手动下载替换
-      </td>
-      <td>
-        <code>Biu-&lt;version&gt;-win-portable-x64.exe</code><br />
-        <code>Biu-&lt;version&gt;-win-portable-arm64.exe</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <img alt="macOS" src="https://img.shields.io/badge/macOS-12%2B-000000?logo=apple&logoColor=white" />
-        <br />
-        <code>x64</code>/<code>arm64</code>
-      </td>
-      <td>
-        DMG（推荐）
-        <br />
-        <code>.dmg</code>
-      </td>
-      <td>
-        拖拽安装体验好、适合大多数用户<br />
-        分发与回收方便
-      </td>
-      <td>
-        首次打开可能需要在系统设置中允许来源<br />
-        不同系统安全策略提示不同
-      </td>
-      <td>
-        <code>Biu-&lt;version&gt;-mac-x64.dmg</code><br />
-        <code>Biu-&lt;version&gt;-mac-arm64.dmg</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <img alt="macOS" src="https://img.shields.io/badge/macOS-12%2B-000000?logo=apple&logoColor=white" />
-        <br />
-        <code>x64</code>/<code>arm64</code>
-      </td>
-      <td>
-        ZIP
-        <br />
-        <code>.zip</code>
-      </td>
-      <td>
-        体积通常更小、适合脚本/CI 分发<br />
-        解压即用
-      </td>
-      <td>
-        安装体验不如 DMG 直观（需要手动放入应用目录）
-      </td>
-      <td>
-        <code>Biu-&lt;version&gt;-mac-x64.zip</code><br />
-        <code>Biu-&lt;version&gt;-mac-arm64.zip</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <img alt="Linux" src="https://img.shields.io/badge/Linux-x64%2Farm64-FCC624?logo=linux&logoColor=000000" />
-      </td>
-      <td>
-        AppImage（最通用）
-        <br />
-        <code>.AppImage</code>
-      </td>
-      <td>
-        发行版通用、下载即运行<br />
-        不依赖包管理器，适合多发行版
-      </td>
-      <td>
-        需手动赋予可执行权限（例如 <code>chmod +x</code>）<br />
-        桌面集成需要额外操作
-      </td>
-      <td>
-        <code>Biu-&lt;version&gt;-linux-x64.AppImage</code><br />
-        <code>Biu-&lt;version&gt;-linux-arm64.AppImage</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <img alt="Linux" src="https://img.shields.io/badge/Linux-x64%2Farm64-FCC624?logo=linux&logoColor=000000" />
-      </td>
-      <td>
-        DEB / RPM
-        <br />
-        <code>.deb</code> / <code>.rpm</code>
-      </td>
-      <td>
-        更符合系统习惯，桌面/菜单集成更好<br />
-        方便用系统包管理器安装/卸载
-      </td>
-      <td>
-        与发行版/依赖关系更强（Debian/Ubuntu 用 <code>.deb</code>，Fedora/RHEL 用 <code>.rpm</code>）
-      </td>
-      <td>
-        <code>Biu-&lt;version&gt;-linux-x64.deb</code> / <code>.rpm</code><br />
-        <code>Biu-&lt;version&gt;-linux-arm64.deb</code> / <code>.rpm</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <img alt="Arch Linux" src="https://img.shields.io/badge/Arch%20Linux-1793D1?logo=arch-linux&logoColor=white" />
-      </td>
-      <td>
-        AUR (由<a href="https://github.com/cjlworld">@cjlworld</a>提供)
-        <br />
-        <a href="https://aur.archlinux.org/packages/biu-bin"><code>biu-bin</code></a>
-      </td>
-      <td>
-        通过 AUR 助手安装更新方便<br />
-        符合 Arch 用户习惯
-      </td>
-      <td>
-        依赖社区更新
-      </td>
-      <td>
-        <code>paru -S biu-bin</code>
-      </td>
-    </tr>
-  </tbody>
-</table>
+Biumory 的独立构建将在本仓库的 [Releases](https://github.com/consid-yan/biumory/releases) 页面发布。上游的安装包不代表本项目版本；当前自动更新尚未配置完成。
 
-- 系统要求（建议）
-  - <img alt="Windows" src="https://img.shields.io/badge/Windows-10%2F11-0078D6?logo=windows&logoColor=white" /> Windows 10 / 11（`x64` / `arm64`）
-  - <img alt="macOS" src="https://img.shields.io/badge/macOS-12%2B-000000?logo=apple&logoColor=white" /> macOS 12+（`x64` / `arm64`）
-  - <img alt="Linux" src="https://img.shields.io/badge/Linux-x64%2Farm64-FCC624?logo=linux&logoColor=000000" /> 主流 Linux 发行版（`x64` / `arm64`）
-- 架构怎么选
-  - Windows：设置 → 系统 → 关于 → “系统类型”（ARM 设备选 `arm64`，其余多为 `x64`）
-  - macOS：Apple 芯片选 `arm64`，Intel 芯片选 `x64`
-  - Linux：执行 `uname -m`，常见 `x86_64` 对应 `x64`，`aarch64` 对应 `arm64`
-- 自动更新说明
-  - 应用会定期检查 GitHub Releases，下载安装更新（多数安装方式均支持）。
-  - Windows 免安装版（portable）在应用内下载更新受限，建议前往 Releases 手动下载替换。
-- `*.yml`、`*.blockmap` 为自动更新辅助文件，手动下载时无需关注。
-- 使用注意
-  - 部分音频清晰度与解析可能需要登录或大会员权限。
-  - 请遵循 Bilibili 使用条款，合理合规使用。
+## 致谢与项目来源
 
-## 📄 许可证
-本项目以 PolyForm Noncommercial License 1.0.0（非商业许可）发布，禁止任何商业用途。详情参见 [`LICENSE`](LICENSE)（SPDX：`PolyForm-Noncommercial-1.0.0`）。
+项目继承关系：`wood3n/biu → WMsans/biu-tauri → consid-yan/biumory`。
 
----
+Biumory 的初始分叉基准为 Biu-Tauri 的提交 [`6b87e80`](https://github.com/WMsans/biu-tauri/commit/6b87e80caa5c6ad135c297f13ea35419b7e9eeaf)。后续上游功能将在保留 Tauri 架构与 Biumory 新增功能的前提下按需评估和移植。
 
-如果你喜欢这个项目，欢迎 ⭐️ Star 支持！也欢迎提出 Issue 交流与反馈 🙌
+Biumory 的开发离不开上游项目及其贡献者：
 
-## 🙏 鸣谢
-- 特别感谢 [SocialSisterYi/bilibili-API-collect](https://github.com/SocialSisterYi/bilibili-API-collect) 对哔哩哔哩 API 的长期收集与整理，为本项目相关接口的使用提供了重要参考。
-- 感谢 [@cjlworld](https://github.com/cjlworld) 为 Arch Linux 用户创建并维护了 [AUR 软件包](https://aur.archlinux.org/packages/biu-bin)，方便 Arch 用户通过 `paru -S biu-bin` 命令安装与更新。
-- 在引用与使用相关资料时，我们遵循其许可条款（`CC-BY-NC 4.0`），仅用于学习与研究，不涉及任何商业用途。
+- [wood3n/biu](https://github.com/wood3n/biu) — 原始 Biu 音乐播放器及其前端、业务逻辑和基础功能。
+- [WMsans/biu-tauri](https://github.com/WMsans/biu-tauri) — 直接上游，完成从 Electron 到 Tauri v2 / Rust 的桌面后端迁移。
+- [SocialSisterYi/bilibili-API-collect](https://github.com/SocialSisterYi/bilibili-API-collect) — 上游项目使用的 Bilibili API 参考资料，原版 README 对所引用资料注明 CC-BY-NC 4.0；具体使用仍须遵循对应资料的许可。
+- [cjlworld](https://github.com/cjlworld) — 原版 Biu 的 [AUR 软件包](https://aur.archlinux.org/packages/biu-bin) 贡献者。
 
-## ⚖️ 法律声明与使用限制
-- 本项目仅供学习与研究使用，禁止任何形式的商业用途（包括但不限于销售、收费服务、广告变现、商业集成等）。
-- 本项目与 Bilibili 无任何官方关联或背书，不使用其商标与标识；涉及的名称与商标归其权利人所有。
-- 数据来源于用户调用的公开接口与个人账户授权；使用时需遵守 Bilibili 的《用户协议》《社区规则》及相关法律法规。
-- 禁止绕过登录/会员权限、DRM/加密措施，或进行批量爬取、恶意抓取等违反平台规则的行为。
-- 如需商业授权或调整许可，请联系作者；如涉及权利或合规问题，请通过 Issues 反馈以便及时处理。
+感谢以上项目的所有贡献者。
+
+## 贡献
+
+欢迎通过 [Issues](https://github.com/consid-yan/biumory/issues) 反馈问题、讨论设计或提出功能建议。提交 Pull Request 时，请说明改动目的、影响范围和验证结果。
+
+## 许可证与使用说明
+
+本项目沿用 [PolyForm Noncommercial License 1.0.0](LICENSE)（SPDX：`PolyForm-Noncommercial-1.0.0`）。本项目采用非商业许可，商业使用不在许可默认授权范围内。请保留许可证与原版权声明，仅在其允许的范围内使用、修改及分发。原版权声明见 `LICENSE`：
+
+> Required Notice: Copyright (c) 2022–2025 wood3n
+
+Biumory 是非官方项目，与 Bilibili 无官方关联或背书。使用者应遵守平台服务条款及相关法律，尊重作品和其他第三方权利，不得绕过登录、会员权限或内容保护措施，也不得进行违反平台规则的批量抓取或其他接口滥用。
+
