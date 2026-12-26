@@ -24,6 +24,23 @@ Biumory 目前处于早期开发阶段，直接基于 [WMsans/biu-tauri](https:/
 - 深浅色主题、自定义外观、迷你播放器和系统托盘。
 - 播放控制与快捷键。
 
+## 界面预览
+
+以下为从上游继承的 Biu / Biu-Tauri 界面截图，仅用于展示当前的界面基础，并非 Biumory 新增听歌统计功能的效果图。
+
+<details>
+<summary>查看上游界面截图</summary>
+
+| 首页 | 播放主界面 |
+| --- | --- |
+| ![上游首页](screenshots/home.png) | ![上游播放主界面](screenshots/main.png) |
+| 下载管理 | 全屏播放 |
+| ![上游下载管理](screenshots/download.png) | ![上游全屏播放](screenshots/fullscreen.jpg) |
+| 播放列表 | 迷你播放器 |
+| ![上游播放列表](screenshots/playlist.png) | ![上游迷你播放器](screenshots/mini.jpg) |
+
+</details>
+
 ## 开发路线图
 
 - [ ] 建立可重复的构建和测试基线，完善 Tauri 移植中的遗留接口。
@@ -48,6 +65,18 @@ Biumory 目前处于早期开发阶段，直接基于 [WMsans/biu-tauri](https:/
 | 播放与媒体处理 | HTMLAudioElement、FFmpeg |
 | 持久化 | 当前为 JSON 等现有存储机制；计划引入 SQLite |
 
+## 平台与发布状态
+
+| 平台 | 当前状态 |
+| --- | --- |
+| Windows | 上游发布工作流包含 Windows 构建；Biumory 尚未独立验证。 |
+| Linux | 上游发布工作流包含 Ubuntu 22.04 构建；其他发行版与架构尚待验证。 |
+| macOS | 属于跨平台支持目标；当前继承的发布工作流未包含 macOS，兼容性尚待验证。 |
+
+独立安装包、自动更新和 Arch Linux 等第三方软件包将在验证后分别处理。原版 Biu 和 Biu-Tauri 的安装包及 AUR 软件包并非 Biumory 发布产物，请勿混用。
+
+当前 `package.json`、`src-tauri/Cargo.toml`、`src-tauri/tauri.conf.json` 和 `PKGBUILD` 仍包含上游名称、版本或仓库信息；Tauri 应用标识仍为 `com.biu.app`。在独立发布前需要统一这些元数据，并验证安装、数据目录隔离和升级行为。
+
 ## 本地开发
 
 环境准备：
@@ -65,10 +94,12 @@ pnpm install --frozen-lockfile
 pnpm tauri dev
 ```
 
-仅启动前端开发服务器可使用 `pnpm dev`。测试和桌面打包：
+仅启动前端开发服务器可使用 `pnpm dev`。测试、静态检查与桌面打包命令（尚未完成本项目的全量验证）：
 
 ```bash
 pnpm test
+pnpm knip
+cargo check --manifest-path src-tauri/Cargo.toml
 pnpm tauri build
 ```
 
@@ -78,12 +109,16 @@ Biumory 的独立构建将在本仓库的 [Releases](https://github.com/consid-y
 
 ## 致谢与项目来源
 
+项目继承关系：`wood3n/biu → WMsans/biu-tauri → consid-yan/biumory`。
+
+Biumory 的初始分叉基准为 Biu-Tauri 的提交 [`6b87e80`](https://github.com/WMsans/biu-tauri/commit/6b87e80caa5c6ad135c297f13ea35419b7e9eeaf)。后续上游功能将在保留 Tauri 架构与 Biumory 新增功能的前提下按需评估和移植。
+
 Biumory 的开发离不开上游项目及其贡献者：
 
 - [wood3n/biu](https://github.com/wood3n/biu) — 原始 Biu 音乐播放器及其前端、业务逻辑和基础功能。
 - [WMsans/biu-tauri](https://github.com/WMsans/biu-tauri) — 直接上游，完成从 Electron 到 Tauri v2 / Rust 的桌面后端迁移。
-- [SocialSisterYi/bilibili-API-collect](https://github.com/SocialSisterYi/bilibili-API-collect) — 上游项目使用的 Bilibili API 参考资料，相关资料遵循其自身许可。
-- [cjlworld](https://github.com/cjlworld) — 原版 Biu 的 AUR 软件包贡献者。
+- [SocialSisterYi/bilibili-API-collect](https://github.com/SocialSisterYi/bilibili-API-collect) — 上游项目使用的 Bilibili API 参考资料，原版 README 对所引用资料注明 CC-BY-NC 4.0；具体使用仍须遵循对应资料的许可。
+- [cjlworld](https://github.com/cjlworld) — 原版 Biu 的 [AUR 软件包](https://aur.archlinux.org/packages/biu-bin) 贡献者。
 
 感谢以上项目的所有贡献者。Biumory 保留继承的 Git 历史和版权声明，不将上游成果视为本项目的原创实现。
 
@@ -93,7 +128,9 @@ Biumory 的开发离不开上游项目及其贡献者：
 
 ## 许可证与使用说明
 
-本项目沿用 [PolyForm Noncommercial License 1.0.0](LICENSE)（SPDX：`PolyForm-Noncommercial-1.0.0`）。请保留许可证与原版权声明，仅在其允许的范围内使用、修改及分发。
+本项目沿用 [PolyForm Noncommercial License 1.0.0](LICENSE)（SPDX：`PolyForm-Noncommercial-1.0.0`）。本项目采用非商业许可，商业使用不在许可默认授权范围内。请保留许可证与原版权声明，仅在其允许的范围内使用、修改及分发。原版权声明见 `LICENSE`：
 
-Biumory 是非官方项目，与 Bilibili 无官方关联或背书。使用者应遵守平台服务条款及相关法律，尊重作品和其他第三方权利，不得绕过登录、会员权限或内容保护措施，也不得滥用平台接口。
+> Required Notice: Copyright (c) 2022–2025 wood3n
+
+Biumory 是非官方项目，与 Bilibili 无官方关联或背书。使用者应遵守平台服务条款及相关法律，尊重作品和其他第三方权利，不得绕过登录、会员权限或内容保护措施，也不得进行违反平台规则的批量抓取或其他接口滥用。
 
