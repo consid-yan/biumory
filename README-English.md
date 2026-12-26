@@ -24,6 +24,23 @@ The following capabilities are inherited from upstream and have not yet undergon
 - Light and dark themes, appearance customisation, a mini-player, and system tray integration.
 - Playback controls and shortcuts.
 
+## Interface Preview
+
+The following Biu / Biu-Tauri screenshots are inherited from upstream and illustrate the current interface foundations, not the planned Biumory analytics features.
+
+<details>
+<summary>Show upstream interface screenshots</summary>
+
+| Home | Main player |
+| --- | --- |
+| ![Upstream home](screenshots/home.png) | ![Upstream main player](screenshots/main.png) |
+| Download manager | Full-screen player |
+| ![Upstream download manager](screenshots/download.png) | ![Upstream full-screen player](screenshots/fullscreen.jpg) |
+| Play queue | Mini-player |
+| ![Upstream play queue](screenshots/playlist.png) | ![Upstream mini-player](screenshots/mini.jpg) |
+
+</details>
+
 ## Roadmap
 
 - [ ] Establish a reproducible build and testing baseline and address remaining Tauri migration issues.
@@ -48,6 +65,18 @@ Listening analytics are intended to be based on locally stored data, with minima
 | Playback and media processing | HTMLAudioElement, FFmpeg |
 | Persistence | Existing JSON-based and other storage mechanisms; SQLite is planned |
 
+## Platform and Release Status
+
+| Platform | Current status |
+| --- | --- |
+| Windows | Included in the inherited release workflow; independent Biumory validation is pending. |
+| Linux | Ubuntu 22.04 is included in the inherited release workflow; other distributions and architectures remain to be validated. |
+| macOS | A cross-platform support target; not included in the inherited release workflow and not yet validated. |
+
+Independent installers, automatic updates, and distribution packages such as those for Arch Linux will be addressed after validation. Original Biu and Biu-Tauri installers and AUR packages are not Biumory releases and should not be confused with them.
+
+The inherited `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json`, and `PKGBUILD` still contain upstream names, versions, or repository metadata; the Tauri application identifier remains `com.biu.app`. These must be aligned before an independent release, with installation, data-directory isolation, and upgrade behaviour verified.
+
 ## Local Development
 
 Prerequisites:
@@ -65,10 +94,12 @@ pnpm install --frozen-lockfile
 pnpm tauri dev
 ```
 
-Use `pnpm dev` to start only the frontend development server. To run the test suite and build the desktop application:
+Use `pnpm dev` to start only the frontend development server. The available testing, static-check, and desktop build commands (not yet comprehensively validated in Biumory) are:
 
 ```bash
 pnpm test
+pnpm knip
+cargo check --manifest-path src-tauri/Cargo.toml
 pnpm tauri build
 ```
 
@@ -78,12 +109,16 @@ Independent Biumory builds will be published on this repository's [Releases](htt
 
 ## Acknowledgements and Project Lineage
 
+Project lineage: `wood3n/biu → WMsans/biu-tauri → consid-yan/biumory`.
+
+Biumory's initial fork baseline is Biu-Tauri commit [`6b87e80`](https://github.com/WMsans/biu-tauri/commit/6b87e80caa5c6ad135c297f13ea35419b7e9eeaf). Future upstream changes will be evaluated and selectively ported while preserving the Tauri architecture and Biumory-specific functionality.
+
 Biumory builds upon the work of the upstream projects and their contributors:
 
 - [wood3n/biu](https://github.com/wood3n/biu) — the original Biu music player, including its frontend, application logic, and core functionality.
 - [WMsans/biu-tauri](https://github.com/WMsans/biu-tauri) — the direct upstream project, responsible for migrating the desktop backend from Electron to Tauri v2 and Rust.
-- [SocialSisterYi/bilibili-API-collect](https://github.com/SocialSisterYi/bilibili-API-collect) — Bilibili API reference material used by upstream, subject to its own licence.
-- [cjlworld](https://github.com/cjlworld) — contributor of the AUR package for the original Biu project.
+- [SocialSisterYi/bilibili-API-collect](https://github.com/SocialSisterYi/bilibili-API-collect) — Bilibili API reference material used by upstream. The original README identifies its referenced material as CC-BY-NC 4.0; each source remains subject to its applicable licence.
+- [cjlworld](https://github.com/cjlworld) — contributor of the [AUR package](https://aur.archlinux.org/packages/biu-bin) for the original Biu project.
 
 Thank you to all upstream contributors. Biumory preserves the inherited Git history and copyright notices and does not claim upstream work as its own original implementation.
 
@@ -93,7 +128,9 @@ Bug reports, design discussions, and feature suggestions are welcome through [Is
 
 ## Licence and Usage
 
-Biumory retains the upstream [PolyForm Noncommercial License 1.0.0](LICENSE) (SPDX: `PolyForm-Noncommercial-1.0.0`). Preserve the licence and copyright notices, and use, modify, and distribute the software only within its permitted scope.
+Biumory retains the upstream [PolyForm Noncommercial License 1.0.0](LICENSE) (SPDX: `PolyForm-Noncommercial-1.0.0`). Commercial use is not covered by the licence's default grant. Preserve the licence and copyright notices, and use, modify, and distribute the software only within its permitted scope. The original copyright notice is retained in `LICENSE`:
 
-Biumory is an unofficial project and is not affiliated with or endorsed by Bilibili. Users must comply with the platform's terms and applicable laws, respect the rights of copyright holders and other third parties, and refrain from circumventing login, membership, or content protection requirements or abusing platform APIs.
+> Required Notice: Copyright (c) 2022–2025 wood3n
+
+Biumory is an unofficial project and is not affiliated with or endorsed by Bilibili. Users must comply with the platform's terms and applicable laws, respect the rights of copyright holders and other third parties, and refrain from circumventing login, membership, or content protection requirements or performing bulk scraping or other API abuse that violates platform rules.
 
