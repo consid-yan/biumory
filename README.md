@@ -120,7 +120,7 @@ Biumory 的开发离不开上游项目及其贡献者：
 - [SocialSisterYi/bilibili-API-collect](https://github.com/SocialSisterYi/bilibili-API-collect) — 上游项目使用的 Bilibili API 参考资料，原版 README 对所引用资料注明 CC-BY-NC 4.0；具体使用仍须遵循对应资料的许可。
 - [cjlworld](https://github.com/cjlworld) — 原版 Biu 的 [AUR 软件包](https://aur.archlinux.org/packages/biu-bin) 贡献者。
 
-感谢以上项目的所有贡献者。Biumory 保留继承的 Git 历史和版权声明，不将上游成果视为本项目的原创实现。
+感谢以上项目的所有贡献者。
 
 ## 贡献
 
