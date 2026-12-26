@@ -16,7 +16,6 @@ export interface ConfirmModalState {
   onConfirmModalOpenChange: (isOpen: boolean) => void;
   confirmModalData: ConfirmModalData | null;
   onOpenConfirmModal: (data: ConfirmModalData) => void;
-  onCloseConfirmModal: () => void;
 }
 
 export const createConfirmModalSlice: StateCreator<ConfirmModalState> = set => ({
@@ -24,5 +23,4 @@ export const createConfirmModalSlice: StateCreator<ConfirmModalState> = set => (
   onConfirmModalOpenChange: isOpen => set({ isConfirmModalOpen: isOpen }),
   confirmModalData: null,
   onOpenConfirmModal: data => set({ isConfirmModalOpen: true, confirmModalData: data }),
-  onCloseConfirmModal: () => set({ isConfirmModalOpen: false }),
 });

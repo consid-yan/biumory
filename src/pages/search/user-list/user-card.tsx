@@ -72,7 +72,7 @@ const UserCard: React.FC<UserCardProps> = ({ u }) => {
             <div className="flex w-full items-center justify-center gap-2">
               <span className="text-foreground truncate text-lg font-bold">{u.uname}</span>
               {u.level && (
-                <span className="flex h-4 min-w-[24px] flex-none items-center justify-center rounded-[2px] bg-[#FB7299] px-1 text-[10px] font-bold text-white italic">
+                <span className="flex h-4 min-w-6 flex-none items-center justify-center rounded-xs bg-[#FB7299] px-1 text-[10px] font-bold text-white italic">
                   LV{u.level}
                 </span>
               )}

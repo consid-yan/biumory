@@ -30,7 +30,7 @@ const Search = ({ onSearch, onDateRangeChange }: Props) => {
         startContent={<RiSearchLine size={16} />}
         value={keyword}
         onValueChange={setKeyword}
-        onKeyDown={e => e.key === "Enter" && handleSearch(keyword)}
+        onKeyDown={(e: { key: string }) => e.key === "Enter" && handleSearch(keyword)}
         isClearable
         onClear={() => {
           handleSearch("");

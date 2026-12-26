@@ -199,7 +199,7 @@ const NewMusicTop = ({ onLayoutChange }: NewMusicTopProps) => {
         )}
       </div>
       {newLoading ? (
-        <div className="flex h-[200px] items-center justify-center">
+        <div className="flex h-50 items-center justify-center">
           <Spinner size="lg" label="Loading..." />
         </div>
       ) : (
@@ -208,7 +208,7 @@ const NewMusicTop = ({ onLayoutChange }: NewMusicTopProps) => {
           className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
         >
           {pageItems.length === 0 ? (
-            <Card className="rounded-medium col-span-full flex h-[200px] items-center justify-center">
+            <Card className="rounded-medium col-span-full flex h-50 items-center justify-center">
               <span className="text-foreground-500">暂无数据</span>
             </Card>
           ) : (

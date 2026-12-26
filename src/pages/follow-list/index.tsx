@@ -292,7 +292,7 @@ const FollowList = () => {
                       onValueChange={onSearchChange}
                       isClearable
                       onClear={onClear}
-                      onKeyDown={e => {
+                      onKeyDown={(e: { key: string }) => {
                         if (e.key === "Enter") {
                           onSearchSubmit();
                         }

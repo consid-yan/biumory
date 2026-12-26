@@ -70,12 +70,12 @@ const SearchInput: React.FC<SearchInputProps> = ({ onFocusChange }) => {
   };
 
   return (
-    <div ref={containerRef} className="relative w-[280px]">
+    <div ref={containerRef} className="relative w-70">
       <Input
         ref={inputRef}
         value={value}
         onValueChange={setValue}
-        onKeyDown={e => {
+        onKeyDown={(e: { key: string; currentTarget: { value: string } }) => {
           if (e.key === "Enter") {
             submitSearch(e.currentTarget.value);
             inputRef.current?.blur();
@@ -99,7 +99,7 @@ const SearchInput: React.FC<SearchInputProps> = ({ onFocusChange }) => {
       />
       <div
         className={classNames(
-          "bg-content2 rounded-medium absolute top-full left-0 z-100 mt-1 h-auto max-h-[80dvh] w-[360px] overflow-hidden shadow-2xl",
+          "bg-content2 rounded-medium absolute top-full left-0 z-100 mt-1 h-auto max-h-[80dvh] w-90 overflow-hidden shadow-2xl",
           {
             hidden: !open,
             "flex flex-col": open,

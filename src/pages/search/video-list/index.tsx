@@ -88,6 +88,10 @@ export default function SearchVideo({ keyword, getScrollElement }: SearchVideoPr
   }, [retryInitial]);
 
   const handlePlayAll = useCallback(async () => {
+    if (list.length === 0) {
+      return;
+    }
+
     const items = list.map(item => ({
       type: "mv" as const,
       bvid: item.bvid,
@@ -97,8 +101,16 @@ export default function SearchVideo({ keyword, getScrollElement }: SearchVideoPr
       ownerMid: item.mid,
     }));
 
-    await usePlayList.getState().addList(items);
-    addToast({ title: `已添加 ${items.length} 首到播放列表`, color: "success" });
+    try {
+      const addedCount = await usePlayList.getState().addList(items);
+      if (addedCount === 0) {
+        addToast({ title: "这些内容已在播放列表中", color: "default" });
+        return;
+      }
+      addToast({ title: `已添加 ${addedCount} 首到播放列表`, color: "success" });
+    } catch {
+      addToast({ title: "批量加入播放列表失败", color: "danger" });
+    }
   }, [list]);
 
   const handleMenuAction = useCallback(async (key: string, item: SearchVideoItem) => {
@@ -175,11 +187,11 @@ export default function SearchVideo({ keyword, getScrollElement }: SearchVideoPr
         playAllDisabled={initialLoading || list.length === 0}
       />
       {initialLoading && (
-        <div className="flex min-h-[280px] items-center justify-center">
+        <div className="flex min-h-70 items-center justify-center">
           <Spinner label="加载中" />
         </div>
       )}
-      {!initialLoading && !list?.length && <Empty className="min-h-[280px]" />}
+      {!initialLoading && !list?.length && <Empty className="min-h-70" />}
       {!initialLoading && list?.length > 0 && (
         <>
           {displayMode === "card" ? (

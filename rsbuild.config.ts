@@ -11,9 +11,6 @@ export default defineConfig({
     assetPrefix: "./",
     cleanDistPath: true,
   },
-  performance: {
-    removeMomentLocale: true,
-  },
   html: {
     template: "./src/index.html",
   },

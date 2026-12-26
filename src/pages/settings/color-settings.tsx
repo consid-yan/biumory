@@ -21,9 +21,9 @@ const ColorItem = ({
 }) => {
   return (
     <ColorPicker value={value} onChange={onChange} presets={presets}>
-      <Card as="div" isPressable radius="md" shadow="sm" className="border-default w-[100px] border">
+      <Card as="div" isPressable radius="md" shadow="sm" className="border-default w-25 border">
         <CardBody
-          className="border-default h-[40px] items-center border-b p-0"
+          className="border-default h-10 items-center border-b p-0"
           style={{ backgroundColor: value || presets?.[0] }}
         />
         <CardFooter className="justify-center p-2 text-xs">

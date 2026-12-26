@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
-import { Tooltip, Button, Badge } from "@heroui/react";
+import { Badge, Button, Tooltip } from "@heroui/react";
 import { RiTeamLine } from "@remixicon/react";
 import { useRequest } from "ahooks";
 
@@ -13,12 +13,11 @@ const UserFeed = () => {
 
   useRequest(
     async () => {
-      const res = await getWebDynamicFeedAllUpdate({
+      return await getWebDynamicFeedAllUpdate({
         type: "video",
         update_baseline: 0,
         web_location: "333.1365",
       });
-      return res;
     },
     {
       pollingInterval: 300000,

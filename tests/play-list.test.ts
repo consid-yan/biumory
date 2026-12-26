@@ -175,15 +175,39 @@ describe("play-list store", () => {
     const s = usePlayList.getState();
     await s.init();
     await s.playList([{ type: "audio", sid: 1, title: "a1" }]);
-    await s.addList([
-      { type: "audio", sid: 1, title: "a1" },
-      { type: "audio", sid: 3, title: "a3" },
-    ]);
+    await expect(
+      s.addList([
+        { type: "audio", sid: 1, title: "a1" },
+        { type: "audio", sid: 3, title: "a3" },
+      ]),
+    ).resolves.toBe(1);
+    await expect(s.addList([{ type: "audio", sid: 3, title: "a3" }])).resolves.toBe(0);
     expect(usePlayList.getState().list.some(i => i.sid === 1)).toBe(true);
     expect(usePlayList.getState().list.some(i => i.sid === 3)).toBe(true);
     const newId = usePlayList.getState().playId as string;
     const newItem = usePlayList.getState().list.find(i => i.id === newId);
     expect(newItem?.sid).toBe(1);
+  });
+
+  test("addList reports how many items were added to an empty playlist", async () => {
+    const s = usePlayList.getState();
+    await expect(s.addList([])).resolves.toBe(0);
+    await expect(s.addList([{ type: "audio", title: "First track" }])).resolves.toBe(1);
+    expect(usePlayList.getState().list).toHaveLength(1);
+  });
+
+  test.each(["empty", "populated"])("addList rejects when saving a batch to a %s playlist fails", async state => {
+    const s = usePlayList.getState();
+    if (state === "populated") {
+      await s.playList([{ type: "audio", title: "Existing track" }]);
+    }
+
+    const error = new DOMException("Storage quota exceeded", "QuotaExceededError");
+    vi.spyOn(Storage.prototype, "setItem").mockImplementationOnce(() => {
+      throw error;
+    });
+
+    await expect(s.addList([{ type: "audio", sid: 3, title: "New track" }])).rejects.toBe(error);
   });
 
   test("del removes by id and clear works", async () => {

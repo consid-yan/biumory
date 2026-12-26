@@ -181,8 +181,16 @@ const MusicRecommend = () => {
       return;
     }
 
-    await usePlayList.getState().addList(items);
-    addToast({ title: `已添加 ${items.length} 首到播放列表`, color: "success" });
+    try {
+      const addedCount = await usePlayList.getState().addList(items);
+      if (addedCount === 0) {
+        addToast({ title: "这些内容已在播放列表中", color: "default" });
+        return;
+      }
+      addToast({ title: `已添加 ${addedCount} 首到播放列表`, color: "success" });
+    } catch {
+      addToast({ title: "批量加入播放列表失败", color: "danger" });
+    }
   }, [list]);
 
   const handleMenuAction = useCallback(async (key: string, item: RecommendItem) => {

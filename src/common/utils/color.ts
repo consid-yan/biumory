@@ -23,7 +23,7 @@ export function hexToHsl(hex: string) {
   }
 
   // Calculate the saturation
-  let saturation = 0;
+  let saturation: number;
 
   if (lightness < 0.5) {
     saturation = (max - min) / (max + min);
@@ -32,7 +32,7 @@ export function hexToHsl(hex: string) {
   }
 
   // Calculate the hue
-  let hue;
+  let hue: number;
 
   if (max === normalizedR) {
     hue = (normalizedG - normalizedB) / (max - min);

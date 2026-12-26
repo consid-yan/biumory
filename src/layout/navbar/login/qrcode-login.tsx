@@ -60,7 +60,7 @@ const QrcodeLogin = ({ onClose, updateUserData }: QrcodeLoginProps) => {
       <div className="border-divider relative flex h-40 w-40 items-center justify-center overflow-hidden rounded-lg border">
         {genLoading || !qrcodeData?.url ? (
           <Skeleton className="rounded-lg">
-            <div className="bg-default-300 h-[144px] w-[144px] rounded-lg" />
+            <div className="bg-default-300 h-36 w-36 rounded-lg" />
           </Skeleton>
         ) : (
           <QRCodeCanvas value={qrcodeData?.url} size={144} className="rounded-md" />

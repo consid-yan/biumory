@@ -40,7 +40,7 @@ const ProxySettings: React.FC<ProxySettingsProps> = ({ control }) => {
 
           return (
             <div className="space-y-4">
-              <div className="w-[240px]">
+              <div className="w-60">
                 <Select
                   disallowEmptySelection
                   aria-label="代理类型"

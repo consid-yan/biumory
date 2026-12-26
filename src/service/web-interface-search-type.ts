@@ -128,24 +128,6 @@ export interface SearchUserItem {
   official_verify?: { type?: number; desc?: string };
 }
 
-export interface SearchArticleItem {
-  id: number; // cvid
-  title?: string;
-  up_name?: string;
-  view?: number;
-  like?: number;
-  reply?: number;
-  publish_time?: number;
-}
-
-export interface SearchPhotoItem {
-  doc_id: number;
-  title?: string;
-  user?: string;
-  cnt_info?: { collect?: number; play?: number; reply?: number };
-  upload_time?: number;
-}
-
 /**
  * GET /x/web-interface/wbi/search/type
  */
@@ -157,8 +139,3 @@ export async function getWebInterfaceWbiSearchType<T = any>(
     useWbi: true,
   });
 }
-
-/**
- * 客户端排序辅助（以视频为例）
- */
-export type TypeVideoSortKey = "pubdate" | "play" | "video_review" | "favorites" | "review";

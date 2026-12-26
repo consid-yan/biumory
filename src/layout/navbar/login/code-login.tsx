@@ -195,7 +195,7 @@ const CodeLogin = ({ onClose, updateUserData }: Props) => {
                 disallowEmptySelection
                 disableAnimation
                 items={countryList || []}
-                className="w-[140px]"
+                className="w-35"
                 popoverProps={{
                   portalContainer: document.body,
                   placement: "bottom-start",

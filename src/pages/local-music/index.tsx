@@ -218,7 +218,7 @@ const LocalMusicPage = () => {
             }}
           />
           <Select
-            className="w-[200px]"
+            className="w-50"
             disallowEmptySelection
             listboxProps={{
               color: "primary",

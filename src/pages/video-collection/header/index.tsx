@@ -40,11 +40,11 @@ const Header = memo(({ loading, type, attr, cover, title, desc, upMid, mediaCoun
   if (loading) {
     return (
       <div className="mb-4 flex space-x-4">
-        <Skeleton className="h-[168px] w-[200px] rounded-md" />
+        <Skeleton className="h-42 w-50 rounded-md" />
         <div className="flex min-w-0 flex-col items-start space-y-4">
-          <Skeleton className="h-[24px] w-[200px] rounded-md" />
-          <Skeleton className="h-[16px] w-[200px] rounded-md" />
-          <Skeleton className="h-[16px] w-[200px] rounded-md" />
+          <Skeleton className="h-6 w-50 rounded-md" />
+          <Skeleton className="h-4 w-50 rounded-md" />
+          <Skeleton className="h-4 w-50 rounded-md" />
         </div>
       </div>
     );

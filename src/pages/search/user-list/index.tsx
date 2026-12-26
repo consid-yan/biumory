@@ -104,7 +104,7 @@ export default function UserList({ keyword, getScrollElement }: UserListProps) {
 
   if (initialLoading) {
     return (
-      <div className="flex min-h-[280px] items-center justify-center">
+      <div className="flex min-h-70 items-center justify-center">
         <Spinner label="加载中" />
       </div>
     );

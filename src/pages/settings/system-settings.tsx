@@ -162,7 +162,7 @@ export const SystemSettingsTab = ({
           <div className="text-medium font-medium">字体</div>
           <div className="text-sm text-zinc-500">选择界面显示的字体</div>
         </div>
-        <div className="w-[180px]">
+        <div className="w-45">
           <Controller
             control={control}
             name="fontFamily"
@@ -170,43 +170,13 @@ export const SystemSettingsTab = ({
           />
         </div>
       </div>
-
-      {/* 页面切换动画 FIXME:暂时移除，该功能会导致页面切换时重复渲染，数据请求double */}
-      {/* <div className="flex w-full items-center justify-between">
-        <div className="mr-6 space-y-1">
-          <div className="text-medium font-medium">页面切换动画</div>
-          <div className="text-sm text-zinc-500">选择页面切换时的过渡效果</div>
-        </div>
-        <div className="w-[180px]">
-          <Controller
-            control={control}
-            name="pageTransition"
-            render={({ field }) => (
-              <Select
-                aria-label="页面切换动画"
-                selectedKeys={field.value ? new Set([field.value]) : new Set()}
-                onSelectionChange={keys => {
-                  const value = Array.from(keys)[0] as PageTransition;
-                  field.onChange(value);
-                }}
-              >
-                <SelectItem key="none">无动画</SelectItem>
-                <SelectItem key="fade">淡入淡出</SelectItem>
-                <SelectItem key="slide">滑动</SelectItem>
-                <SelectItem key="scale">缩放</SelectItem>
-                <SelectItem key="slideUp">上浮</SelectItem>
-              </Select>
-            )}
-          />
-        </div>
-      </div> */}
       {/* 全局圆角设置 */}
       <div className="flex w-full items-center justify-between">
         <div className="mr-6 space-y-1">
           <div className="text-medium font-medium">圆角</div>
           <div className="text-sm text-zinc-500">调整界面控件的圆角大小</div>
         </div>
-        <div className="w-[360px]">
+        <div className="w-90">
           <Controller
             control={control}
             name="borderRadius"
@@ -243,7 +213,7 @@ export const SystemSettingsTab = ({
             {audioQuality === "low" && "60-80 kbps"}
           </div>
         </div>
-        <div className="w-[180px]">
+        <div className="w-45">
           <Controller
             control={control}
             name="audioQuality"
@@ -287,7 +257,7 @@ export const SystemSettingsTab = ({
           <div className="text-medium font-medium">下载目录</div>
           <div className="text-sm text-zinc-500">选择音视频保存的位置</div>
         </div>
-        <div className="w-[360px]">
+        <div className="w-90">
           <Controller
             control={control}
             name="downloadPath"
@@ -315,7 +285,7 @@ export const SystemSettingsTab = ({
           <div className="text-medium font-medium">FFmpeg 路径</div>
           <div className="text-sm text-zinc-500">手动指定 FFmpeg 可执行文件路径</div>
         </div>
-        <div className="w-[360px]">
+        <div className="w-90">
           <Controller
             control={control}
             name="ffmpegPath"
@@ -377,7 +347,7 @@ export const SystemSettingsTab = ({
           <div className="text-medium font-medium">开机自启动</div>
           <div className="text-sm text-zinc-500">系统登录后自动启动应用</div>
         </div>
-        <div className="flex w-[360px] justify-end">
+        <div className="flex w-90 justify-end">
           <Controller
             control={control}
             name="autoStart"

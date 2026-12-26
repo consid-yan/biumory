@@ -29,7 +29,6 @@ const useSystemSettingsForm = () => {
     displayMode,
     ffmpegPath,
     themeMode,
-    pageTransition,
     showSearchHistory,
     proxySettings,
     reportPlayHistory,
@@ -47,7 +46,6 @@ const useSystemSettingsForm = () => {
       displayMode: s.displayMode,
       ffmpegPath: s.ffmpegPath,
       themeMode: s.themeMode,
-      pageTransition: s.pageTransition,
       showSearchHistory: s.showSearchHistory,
       proxySettings: s.proxySettings,
       reportPlayHistory: s.reportPlayHistory,
@@ -75,7 +73,6 @@ const useSystemSettingsForm = () => {
       displayMode,
       ffmpegPath,
       themeMode,
-      pageTransition,
       showSearchHistory,
       proxySettings: proxySettings ?? {
         type: "none",
@@ -101,7 +98,7 @@ const useSystemSettingsForm = () => {
   }, [watch, updateSettings]);
 
   useEffect(() => {
-    tauriAdapter.getAppVersion().then(v => setAppVersion(v));
+    tauriAdapter.getAppVersion().then((v: React.SetStateAction<string>) => setAppVersion(v));
   }, []);
 
   return {
@@ -119,7 +116,7 @@ const SettingsPage = () => {
 
   return (
     <ScrollContainer enableBackToTop className="h-full w-full">
-      <div className="m-auto mb-6 max-w-[900px] px-8 py-4">
+      <div className="m-auto mb-6 max-w-225 px-8 py-4">
         <div className="space-y-6">
           <h1>设置</h1>
           <Tabs aria-label="设置选项" classNames={{ panel: "px-1 py-0", cursor: "rounded-medium" }}>

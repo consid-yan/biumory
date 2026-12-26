@@ -5,8 +5,6 @@ export enum UserRelationAction {
   Follow = 1,
   /** 取关 */
   Unfollow = 2,
-  /** 拉黑 */
-  Blocked = 5,
   /** 取消拉黑 */
   Unblock = 6,
 }
