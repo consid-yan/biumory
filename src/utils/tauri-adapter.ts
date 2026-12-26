@@ -22,9 +22,6 @@ const syncListen = (event: string, callback: (payload: any) => void) => {
 
 export const tauriAdapter: any = {
   // Store / Settings
-  getSettings: () => invoke("get_settings"),
-  setSettings: (value: any) => invoke("set_settings", { payload: value }),
-  clearSettings: () => invoke("clear_settings"),
   getStore: (key: string) => invoke("get_store", { key }),
   setStore: (key: string, data: any) => invoke("set_store", { key, data }),
   clearStore: (key: string) => invoke("clear_store", { key }),
@@ -39,12 +36,6 @@ export const tauriAdapter: any = {
   getFonts: () => invoke("get_fonts"),
 
   // File / Download
-  checkFileExists: (filename: string) => invoke("check_file_exists", { filename }),
-  startDownload: (params: any) => invoke("start_download", { params }),
-  onDownloadProgress: (cb: any) => {
-    return syncListen("download:progress", payload => cb(payload));
-  },
-
   addMediaDownloadTask: (task: any) => invoke("add_media_download_task", { task }),
 
   clearMediaDownloadTaskList: () => invoke("clear_media_download_task_list"),
@@ -78,10 +69,6 @@ export const tauriAdapter: any = {
 
   unregisterAllShortcuts: () => invoke("unregister_all_shortcuts"),
 
-  onShortcutTriggered: (cb: (id: string) => void) => {
-    return syncListen("shortcut:triggered", cb);
-  },
-
   // Cookies - Try document first (for WebView access), then backend
   getCookie: (key: string) => {
     const match = document.cookie.match(new RegExp("(^| )" + key + "=([^;]+)"));
@@ -100,11 +87,6 @@ export const tauriAdapter: any = {
   // HTTP (Relay requests through Rust)
   httpRequest: (method: string, url: string, body?: any, options?: any) =>
     invoke("http_request", { method, url, body, options: { ...options, url } }),
-
-  httpGet: (url: string, options?: any) => invoke("http_get", { url, options: { ...options, url } }),
-
-  httpPost: (url: string, body?: any, options?: any) =>
-    invoke("http_post", { url, body, options: { ...options, url } }),
 
   // Lyrics
   searchNeteaseSongs: (params: any) => invoke("search_netease_songs", { params }),
@@ -147,11 +129,8 @@ export const tauriAdapter: any = {
     return syncListen("app:update-message", cb);
   },
   quitAndInstall: () => invoke("quit_and_install"),
-  openInstallerDirectory: () => invoke("open_installer_directory"),
 
   // Window Management
-  switchToMiniPlayer: () => invoke("switch_to_mini"),
-  switchToMainWindow: () => invoke("switch_to_main"),
   toggleMiniPlayer: () => invoke("toggle_mini_player"),
   minimizeWindow: () => invoke("minimize_window"),
   toggleMaximizeWindow: () => invoke("toggle_maximize_window"),
@@ -181,8 +160,4 @@ export const tauriAdapter: any = {
 
   // Proxy Settings
   setProxySettings: (settings: ProxySettings) => invoke("set_proxy_settings", { settings }),
-
-  // Dev utilities
-  isDev: () => Promise.resolve(import.meta.env.DEV),
-  toggleDevTools: () => invoke("toggle_dev_tools").catch(() => {}),
 };

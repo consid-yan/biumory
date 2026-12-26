@@ -8,7 +8,6 @@ import FavoritesSelectModal from "@/components/favorites-select-modal";
 import FullScreenPlayer from "@/components/full-screen-player";
 import PlayListDrawer from "@/components/music-playlist-drawer";
 import ReleaseNoteModal from "@/components/release-note-modal";
-import VideoPagesDownloadSelectModal from "@/components/video-pages-download-select-modal";
 import PlayBar from "@/layout/playbar";
 import { useUser } from "@/store/user";
 
@@ -43,13 +42,12 @@ const Layout = () => {
             </div>
           </div>
         </div>
-        <div className="relative z-50 h-[88px] w-full flex-none shadow-2xl">
+        <div className="relative z-50 h-22 w-full flex-none shadow-2xl">
           <PlayBar />
         </div>
       </div>
       <FavoritesSelectModal />
       <ConfirmModal />
-      <VideoPagesDownloadSelectModal />
       <ReleaseNoteModal />
       <PlayListDrawer />
       <FullScreenPlayer />

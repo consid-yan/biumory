@@ -64,7 +64,7 @@ const SeriesGridList = ({
 
   if (loading && data.length === 0) {
     return (
-      <div className="flex h-[280px] items-center justify-center">
+      <div className="flex h-70 items-center justify-center">
         <Spinner label="加载中" />
       </div>
     );

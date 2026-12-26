@@ -160,7 +160,7 @@ const DownloadList = () => {
 
                   return (
                     <TableRow key={item.id}>
-                      <TableCell className="max-w-[280px] truncate">
+                      <TableCell className="max-w-70 truncate">
                         <div className="flex items-center space-x-2">
                           <Image radius="md" src={item.cover} width={48} height={48} className="mr-2 object-cover" />
                           <div className="flex min-w-0 flex-1 flex-col items-start space-y-1 overflow-hidden">
@@ -175,7 +175,7 @@ const DownloadList = () => {
                               }
                             >
                               <span className="min-w-0 flex-auto truncate">{item.title}</span>
-                              <RiExternalLinkLine className="w-0 flex-none group-hover:w-[16px]" />
+                              <RiExternalLinkLine className="w-0 flex-none group-hover:w-4" />
                             </div>
                             {Boolean(quality) && (
                               <Chip size="sm" radius="sm" variant="flat">

@@ -79,7 +79,7 @@ const Favorites = ({ getScrollElement }: Props) => {
 
   if (initialLoading) {
     return (
-      <div className="flex h-[280px] items-center justify-center">
+      <div className="flex h-70 items-center justify-center">
         <Spinner label="加载中" />
       </div>
     );
@@ -97,6 +97,7 @@ const Favorites = ({ getScrollElement }: Props) => {
         <GridCard
           title={item.title}
           cover={item.cover}
+          type={CollectionType.Favorite}
           createTime={item.ctime}
           mediaCount={item.media_count}
           onPress={() => navigate(`/collection/${item.id}?type=${CollectionType.Favorite}`)}

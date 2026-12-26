@@ -1,7 +1,6 @@
 import { addToast } from "@heroui/react";
 import { invoke } from "@tauri-apps/api/core"; // Ensure you are importing invoke!
-import { shuffle } from "es-toolkit/array";
-import { remove } from "es-toolkit/array";
+import { remove, shuffle } from "es-toolkit/array";
 import { uniqueId } from "es-toolkit/compat";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
@@ -116,7 +115,7 @@ interface Action {
   playListItem: (id: string) => Promise<void>;
   playList: (items: PlayItem[]) => Promise<void>;
   addToNext: (item: PlayItem) => void;
-  addList: (items: PlayItem[]) => void;
+  addList: (items: PlayItem[]) => Promise<number>;
   delPage: (id: string) => void;
   del: (id: string) => void;
   clear: () => void;
@@ -875,10 +874,14 @@ export const usePlayList = create<State & Action>()(
           }
         },
         addList: async items => {
+          if (items.length === 0) {
+            return 0;
+          }
+
           const { list, playId } = get();
           if (list.length === 0) {
-            get().playList(items);
-            return;
+            await get().playList(items);
+            return items.length;
           }
 
           const currentItem = list.find(item => item.id === playId);
@@ -897,12 +900,13 @@ export const usePlayList = create<State & Action>()(
             }));
 
           if (paddingItems.length === 0) {
-            return;
+            return 0;
           }
 
           set({
             list: [...list, ...paddingItems],
           });
+          return paddingItems.length;
         },
         delPage: async id => {
           if (get().list.length === 1) {
@@ -984,8 +988,8 @@ export const usePlayList = create<State & Action>()(
         },
         getPlayItem: () => {
           const { playId, list } = get();
-          const playItem = list.find(item => item.id === playId);
-          return playItem;
+
+          return list.find(item => item.id === playId);
         },
         getAudio: () => audio,
       };
@@ -1067,9 +1071,8 @@ async function refreshCurrentAudioSource(): Promise<boolean> {
 // Fix: Restore proxy logic and accept referer
 function resetAudioAndPlay(url: string, referer: string) {
   const { proxyPort } = usePlayList.getState();
-  const proxyUrl = getProxyUrl(url, referer, proxyPort);
 
-  audio.src = proxyUrl;
+  audio.src = getProxyUrl(url, referer, proxyPort);
   audio.currentTime = 0;
   audio.load();
   void playAudioSafely();

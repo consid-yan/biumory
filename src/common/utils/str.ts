@@ -10,7 +10,7 @@ export function stripHtml(htmlString: string) {
       return doc.body.textContent || "";
     } catch {
       let sanitized = htmlString;
-      let prev;
+      let prev: string;
       do {
         prev = sanitized;
         sanitized = sanitized.replace(/<[^>]+>/g, "");

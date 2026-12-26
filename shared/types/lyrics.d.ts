@@ -1,22 +1,3 @@
-interface SearchSongByNeteaseParams {
-  s: string;
-  type: number;
-  limit: number;
-  offset: number;
-}
-
-interface SearchSongByNeteaseResponse {
-  result?: {
-    songs?: NeteaseSong[];
-    hasMore?: boolean;
-    songCount?: number;
-  };
-  code?: number;
-  trp?: {
-    rules?: string[];
-  };
-}
-
 interface NeteaseSong {
   id?: number;
   name?: string;
@@ -57,47 +38,6 @@ interface NeteaseArtist {
   musicSize?: number;
   albumSize?: number;
   img1v1?: number;
-}
-
-interface GetLyricsByNeteaseParams {
-  id: number;
-}
-
-interface GetLyricsByNeteaseResponse {
-  sgc?: boolean;
-  sfy?: boolean;
-  qfy?: boolean;
-  transUser?: NeteaseUser;
-  lyricUser?: NeteaseUser;
-  /** 歌词原文 */
-  lrc?: NeteaseKlyric;
-  klyric?: NeteaseKlyric;
-  /** 翻译歌词 */
-  tlyric?: NeteaseKlyric;
-  /** 歌词发音，一些日语等歌曲会有 */
-  romalrc?: NeteaseKlyric;
-  code?: number;
-}
-
-interface NeteaseKlyric {
-  version?: number;
-  lyric?: string;
-}
-
-interface NeteaseUser {
-  id?: number;
-  status?: number;
-  demand?: number;
-  userid?: number;
-  nickname?: string;
-  uptime?: number;
-}
-
-interface SearchSongByLrclibParams {
-  q: string;
-  track_name?: string;
-  artist_name?: string;
-  album_name?: string;
 }
 
 interface SearchSongByLrclibResponse {

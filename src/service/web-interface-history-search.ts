@@ -3,9 +3,6 @@ import { apiRequest } from "./request";
 /** 业务类型（最后一项业务类型；筛选项也会使用到） */
 export type HistoryBusinessType = "archive" | "pgc" | "live" | "article-list" | "article";
 
-/** 分类筛选类型（请求参数 type） */
-export type HistoryFilterType = "all" | "archive" | "live" | "article";
-
 /**
  * 获取历史记录列表(Web端) - 请求参数
  * GET /x/web-interface/history/cursor
@@ -27,26 +24,6 @@ export interface WebInterfaceHistorySearchParams {
   device_type?: number;
   /** 页码 */
   pn?: number;
-}
-
-/** 历史记录页面信息 */
-export interface HistoryCursorInfo {
-  /** 最后一项目标 id（与请求参数 max 对应） */
-  max: number;
-  /** 最后一项时间节点时间戳（与请求参数 view_at 对应） */
-  view_at: number;
-  /** 最后一项业务类型（与请求参数 business 对应） */
-  business: HistoryBusinessType | "";
-  /** 每页项数（与请求参数 ps 对应） */
-  ps: number;
-}
-
-/** 历史记录筛选类型 */
-export interface HistoryTabItem {
-  /** 类型：archive|live|article 等 */
-  type: HistoryFilterType | string;
-  /** 类型名：视频/直播/专栏 等 */
-  name: string;
 }
 
 /** 条目 history 字段（条目详细信息） */

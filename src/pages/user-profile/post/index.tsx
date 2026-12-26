@@ -261,7 +261,7 @@ const VideoPost: React.FC<VideoPostProps> = ({ getScrollElement }) => {
         </div>
       </div>
       {initialLoading ? (
-        <div className="flex h-[280px] items-center justify-center">
+        <div className="flex h-70 items-center justify-center">
           <Spinner label="加载中" />
         </div>
       ) : displayMode === "card" ? (

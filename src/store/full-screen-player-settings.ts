@@ -13,7 +13,6 @@ export interface FullScreenPlayerSettingsState {
 
 interface Actions {
   update: (patch: Partial<FullScreenPlayerSettingsState>) => void;
-  reset: () => void;
 }
 
 const defaultSettings: FullScreenPlayerSettingsState = {
@@ -31,7 +30,6 @@ export const useFullScreenPlayerSettings = create<FullScreenPlayerSettingsState 
     set => ({
       ...defaultSettings,
       update: patch => set(patch),
-      reset: () => set(defaultSettings),
     }),
     {
       name: "full-screen-player-settings",

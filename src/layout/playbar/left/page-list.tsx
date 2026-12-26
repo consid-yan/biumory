@@ -26,7 +26,7 @@ const PageListDrawer = () => {
         </IconButton>
       </PopoverTrigger>
       <PopoverContent
-        className="bg-content2 w-auto min-w-[500px] overflow-hidden p-0"
+        className="bg-content2 w-auto min-w-125 overflow-hidden p-0"
         style={{ maxWidth: "min(500px, 90vw)" }}
       >
         <div className="border-b-content2 flex w-full flex-row items-center justify-between space-x-2 border-b px-4 py-3">
