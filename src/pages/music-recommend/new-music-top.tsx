@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import { Card, Spinner, addToast } from "@heroui/react";
 import { RiArrowLeftSLine, RiArrowRightSLine, RiMusic2Line, RiPlayFill } from "@remixicon/react";
@@ -22,16 +22,10 @@ type UnifiedItem = {
   date?: string;
 };
 
-type NewMusicTopProps = {
-  onLayoutChange?: () => void;
-};
-
-const NewMusicTop = ({ onLayoutChange }: NewMusicTopProps) => {
+const NewMusicTop = () => {
   const [items, setItems] = useState<UnifiedItem[]>([]);
   const [newLoading, setNewLoading] = useState(true);
   const [newPage, setNewPage] = useState(1);
-  const gridRef = useRef<HTMLDivElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
   const [colCount, setColCount] = useState(2);
 
   const handlePlay = React.useCallback((item: UnifiedItem) => {
@@ -108,28 +102,6 @@ const NewMusicTop = ({ onLayoutChange }: NewMusicTopProps) => {
   }, []);
 
   useEffect(() => {
-    if (!onLayoutChange) return;
-    const target = containerRef.current;
-    if (!target) return;
-    let frameId: number | null = null;
-    const observer = new ResizeObserver(() => {
-      if (frameId !== null) {
-        cancelAnimationFrame(frameId);
-      }
-      frameId = requestAnimationFrame(() => {
-        onLayoutChange();
-      });
-    });
-    observer.observe(target);
-    return () => {
-      observer.disconnect();
-      if (frameId !== null) {
-        cancelAnimationFrame(frameId);
-      }
-    };
-  }, [onLayoutChange]);
-
-  useEffect(() => {
     const computeColsByBreakpoint = () => {
       const w = window.innerWidth;
       if (w >= 1280) return 6;
@@ -170,7 +142,7 @@ const NewMusicTop = ({ onLayoutChange }: NewMusicTopProps) => {
   }, [items, newPage, pageSize]);
 
   return (
-    <div ref={containerRef} className="mb-4 space-y-3">
+    <div className="mb-4 space-y-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <RiMusic2Line className="text-primary" />
@@ -203,10 +175,7 @@ const NewMusicTop = ({ onLayoutChange }: NewMusicTopProps) => {
           <Spinner size="lg" label="Loading..." />
         </div>
       ) : (
-        <div
-          ref={gridRef}
-          className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
-        >
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
           {pageItems.length === 0 ? (
             <Card className="rounded-medium col-span-full flex h-50 items-center justify-center">
               <span className="text-foreground-500">暂无数据</span>

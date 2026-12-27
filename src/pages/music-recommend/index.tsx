@@ -24,6 +24,32 @@ const REGION_WEB_LOCATION = "333.40138";
 
 type RecommendTabKey = "music" | "guichu" | "pop";
 
+interface RecommendTabState {
+  list: RecommendItem[];
+  page: number;
+  hasMore: boolean;
+  initialLoading: boolean;
+  loadingMore: boolean;
+  error: string | null;
+}
+
+type RecommendTabStateMap = Record<RecommendTabKey, RecommendTabState>;
+
+const createInitialTabState = (): RecommendTabState => ({
+  list: [],
+  page: 0,
+  hasMore: false,
+  initialLoading: false,
+  loadingMore: false,
+  error: null,
+});
+
+const createInitialTabStates = (): RecommendTabStateMap => ({
+  music: createInitialTabState(),
+  guichu: createInitialTabState(),
+  pop: createInitialTabState(),
+});
+
 const REGION_MAP: Record<Exclude<RecommendTabKey, "pop">, number> = {
   music: 1003,
   guichu: 1007,
@@ -58,96 +84,92 @@ const normalizeRegionItem = (item: Archive, fallbackId: string | number): Recomm
   };
 };
 
+const fetchTabPage = async (tab: RecommendTabKey, pn: number) => {
+  if (tab === "pop") {
+    const res = await getMusicComprehensiveWebRank({ pn, ps: PAGE_SIZE, web_location: "333.1351" });
+    if (res?.code !== 0) throw new Error(res?.message || "加载失败");
+    const items = res.data?.list ?? [];
+    return { items: items.map(normalizeRankItem), hasMore: items.length === PAGE_SIZE };
+  }
+
+  const res = await getRegionFeedRcmd({
+    display_id: pn,
+    request_cnt: REGION_PAGE_SIZE,
+    from_region: REGION_MAP[tab],
+    device: "web",
+    plat: 30,
+    web_location: REGION_WEB_LOCATION,
+  });
+  if (res?.code !== 0) throw new Error(res?.message || "加载失败");
+  const items = res.data?.archives ?? [];
+  return {
+    items: items.map((item, index) => normalizeRegionItem(item, `${pn}-${index}`)),
+    hasMore: items.length === REGION_PAGE_SIZE,
+  };
+};
+
 const MusicRecommend = () => {
   const scrollerRef = useRef<ScrollRefObject>(null);
 
-  const [list, setList] = useState<RecommendItem[]>([]);
-  const [hasMore, setHasMore] = useState(false);
-  const [initialLoading, setInitialLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const pageRef = useRef(1);
+  const [tabStates, setTabStates] = useState<RecommendTabStateMap>(createInitialTabStates);
+  const tabStatesRef = useRef(tabStates);
   const [activeTab, setActiveTab] = useState<RecommendTabKey>("music");
   const scrollRestoreRef = useRef<{ tab: RecommendTabKey; top: number } | null>(null);
-  const [popLayoutVersion, setPopLayoutVersion] = useState(0);
+
+  const activeState = tabStates[activeTab];
+  const { list, page, error, loadingMore } = activeState;
+  const needsInitialPage = page === 0 && error === null;
+  const initialLoading = activeState.initialLoading || needsInitialPage;
+  // 加载失败时暂停虚拟列表的自动补页，切回该标签后可重试。
+  const hasMore = activeState.hasMore && error === null;
 
   const displayMode = useSettings(state => state.displayMode);
-  const listKey = `${activeTab}-${displayMode}-${activeTab === "pop" ? popLayoutVersion : 0}`;
+  const listKey = `${activeTab}-${displayMode}`;
 
   const getScrollElement = useCallback(() => {
     return (scrollerRef.current?.osInstance()?.elements().viewport as HTMLElement | null) ?? null;
   }, []);
 
-  const handlePopLayoutChange = useCallback(() => {
-    setPopLayoutVersion(prev => prev + 1);
+  // 同步记录最新状态，避免同一轮渲染中的多次触底回调重复请求。
+  const setTabState = useCallback((tab: RecommendTabKey, state: RecommendTabState) => {
+    const next = { ...tabStatesRef.current, [tab]: state };
+    tabStatesRef.current = next;
+    setTabStates(next);
   }, []);
 
-  const fetchPage = useCallback(
-    async (pn: number = 1) => {
-      if (activeTab === "pop") {
-        const res = await getMusicComprehensiveWebRank({ pn, ps: PAGE_SIZE, web_location: "333.1351" });
-        const items = res?.data?.list ?? [];
-        if (res.code === 0) {
-          const normalized = items.map(normalizeRankItem);
-          setList(prev => (pn === 1 ? normalized : [...prev, ...normalized]));
-          setHasMore(items.length === PAGE_SIZE);
-        } else {
-          if (pn === 1) {
-            setList([]);
-          }
-          setHasMore(false);
-        }
-        return;
-      }
+  const requestTabPage = useCallback(
+    async (tab: RecommendTabKey, pn: number) => {
+      const current = tabStatesRef.current[tab];
+      if (current.initialLoading || current.loadingMore || current.error !== null) return;
+      if (pn !== current.page + 1 || (pn > 1 && !current.hasMore)) return;
 
-      const res = await getRegionFeedRcmd({
-        display_id: pn,
-        request_cnt: REGION_PAGE_SIZE,
-        from_region: REGION_MAP[activeTab],
-        device: "web",
-        plat: 30,
-        web_location: REGION_WEB_LOCATION,
-      });
-      const items = res?.data?.archives ?? [];
-      if (res.code === 0) {
-        const normalized = items.map((item, index) => normalizeRegionItem(item, `${pn}-${index}`));
-        setList(prev => (pn === 1 ? normalized : [...prev, ...normalized]));
-        setHasMore(items.length === REGION_PAGE_SIZE);
-      } else {
-        if (pn === 1) {
-          setList([]);
-        }
-        setHasMore(false);
+      const pending = { ...current, initialLoading: pn === 1, loadingMore: pn > 1 };
+      setTabState(tab, pending);
+
+      try {
+        const result = await fetchTabPage(tab, pn);
+        if (tabStatesRef.current[tab] !== pending) return;
+        setTabState(tab, {
+          ...current,
+          list: pn === 1 ? result.items : [...current.list, ...result.items],
+          page: pn,
+          hasMore: result.hasMore,
+        });
+      } catch (err) {
+        if (tabStatesRef.current[tab] !== pending) return;
+        setTabState(tab, { ...current, error: err instanceof Error && err.message ? err.message : "加载失败" });
       }
     },
-    [activeTab],
+    [setTabState],
   );
 
-  const loadMore = async () => {
-    if (initialLoading || loadingMore || !hasMore) return;
-    try {
-      setLoadingMore(true);
-      pageRef.current += 1;
-      await fetchPage(pageRef.current);
-    } finally {
-      setLoadingMore(false);
-    }
-  };
-
-  const init = useCallback(async () => {
-    try {
-      pageRef.current = 1;
-      setHasMore(true);
-      setLoadingMore(false);
-      await fetchPage(1);
-    } finally {
-      setInitialLoading(false);
-    }
-  }, [fetchPage]);
+  const loadMore = useCallback(() => {
+    if (hasMore) void requestTabPage(activeTab, page + 1);
+  }, [activeTab, hasMore, page, requestTabPage]);
 
   useEffect(() => {
-    setInitialLoading(true);
-    init();
-  }, [activeTab, init]);
+    if (needsInitialPage) void requestTabPage(activeTab, 1);
+  }, [activeTab, needsInitialPage, requestTabPage]);
 
   useEffect(() => {
     if (initialLoading) return;
@@ -279,10 +301,13 @@ const MusicRecommend = () => {
           selectedKey={activeTab}
           onSelectionChange={key => {
             const nextTab = key as RecommendTabKey;
+            if (nextTab === activeTab) return;
             const viewport = getScrollElement();
             if (viewport) {
               scrollRestoreRef.current = { tab: nextTab, top: viewport.scrollTop };
             }
+            const next = tabStatesRef.current[nextTab];
+            if (next.error !== null) setTabState(nextTab, { ...next, error: null });
             setActiveTab(nextTab);
           }}
         >
@@ -301,7 +326,7 @@ const MusicRecommend = () => {
           全部播放
         </AsyncButton>
       </div>
-      {activeTab === "pop" && <NewMusicTop onLayoutChange={handlePopLayoutChange} />}
+      {activeTab === "pop" && <NewMusicTop />}
       <div className="relative">
         {displayMode === "card" ? (
           <MusicRecommendGridList
