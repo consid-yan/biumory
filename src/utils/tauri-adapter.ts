@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { open } from "@tauri-apps/plugin-shell";
 
 const syncListen = (event: string, callback: (payload: any) => void) => {
@@ -20,7 +21,7 @@ const syncListen = (event: string, callback: (payload: any) => void) => {
   };
 };
 
-export const tauriAdapter: any = {
+export const tauriAdapter = {
   // Store / Settings
   getStore: (key: string) => invoke("get_store", { key }),
   setStore: (key: string, data: any) => invoke("set_store", { key, data }),
@@ -102,9 +103,6 @@ export const tauriAdapter: any = {
   },
 
   // Player
-  updatePlaybackState: (isPlaying: boolean) => {
-    invoke("update_playback_state", { isPlaying }).catch(() => {});
-  },
   onPlayerCommand: (cb: (cmd: "prev" | "next" | "toggle") => void) => {
     const unlistenPrev = syncListen("player:prev", () => cb("prev"));
     const unlistenNext = syncListen("player:next", () => cb("next"));
@@ -132,10 +130,10 @@ export const tauriAdapter: any = {
 
   // Window Management
   toggleMiniPlayer: () => invoke("toggle_mini_player"),
-  minimizeWindow: () => invoke("minimize_window"),
+  minimizeWindow: () => getCurrentWindow().minimize(),
   toggleMaximizeWindow: () => invoke("toggle_maximize_window"),
-  closeWindow: () => invoke("close_window"),
-  isMaximized: () => invoke("is_maximized"),
+  closeWindow: () => getCurrentWindow().close(),
+  isMaximized: () => getCurrentWindow().isMaximized(),
   onWindowMaximizeChange: (cb: any) => {
     const unlistenMax = syncListen("window:maximize", () => cb(true));
     const unlistenUnmax = syncListen("window:unmaximize", () => cb(false));
@@ -144,7 +142,7 @@ export const tauriAdapter: any = {
       unlistenUnmax();
     };
   },
-  isFullScreen: () => invoke("is_full_screen"),
+  isFullScreen: () => getCurrentWindow().isFullscreen(),
   onWindowFullScreenChange: (cb: any) => {
     const unlistenEnter = syncListen("window:enter-full-screen", () => cb(true));
     const unlistenLeave = syncListen("window:leave-full-screen", () => cb(false));

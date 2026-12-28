@@ -1,9 +1,9 @@
 use crate::error::AppError;
 use crate::state::models::AppHttpClient;
-use reqwest::header::{HeaderMap, HeaderValue, REFERER, USER_AGENT, ORIGIN};
+use reqwest::header::{ORIGIN, REFERER, USER_AGENT};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use tauri::{State, command};
+use tauri::{command, State};
 
 const NETEASE_SEARCH_URL: &str = "https://interface.music.163.com/api/search/get";
 const NETEASE_LYRIC_URL: &str = "https://interface.music.163.com/api/song/lyric";
@@ -16,7 +16,7 @@ const DEFAULT_USER_AGENT: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Appl
 pub struct SearchSongByNeteaseParams {
     s: String,
     #[serde(rename = "type")]
-    query_type: i32, 
+    query_type: i32,
     limit: i32,
     offset: i32,
 }
@@ -64,17 +64,31 @@ struct LrclibQueryParams {
 }
 
 // --- Commands ---
+async fn netease_get<T: Serialize>(
+    client: &reqwest::Client,
+    url: &str,
+    query: &T,
+) -> Result<Value, AppError> {
+    client
+        .get(url)
+        .header(REFERER, "https://music.163.com/")
+        .header(ORIGIN, "https://music.163.com")
+        .header(USER_AGENT, DEFAULT_USER_AGENT)
+        .query(query)
+        .timeout(std::time::Duration::from_secs(10))
+        .send()
+        .await
+        .map_err(|e| AppError::NetworkError(e.to_string()))?
+        .json::<Value>()
+        .await
+        .map_err(|e| AppError::NetworkError(e.to_string()))
+}
 
 #[command]
 pub async fn search_netease_songs(
     client: State<'_, AppHttpClient>,
     params: SearchSongByNeteaseParams,
 ) -> Result<Value, AppError> {
-    let mut headers = HeaderMap::new();
-    headers.insert(REFERER, HeaderValue::from_static("https://music.163.com/"));
-    headers.insert(ORIGIN, HeaderValue::from_static("https://music.163.com"));
-    headers.insert(USER_AGENT, HeaderValue::from_static(DEFAULT_USER_AGENT));
-
     let query = NeteaseQueryParams {
         s: params.s,
         type_: params.query_type,
@@ -82,18 +96,7 @@ pub async fn search_netease_songs(
         offset: params.offset,
     };
 
-    let response = client.0.get(NETEASE_SEARCH_URL)
-        .headers(headers)
-        .query(&query)
-        .timeout(std::time::Duration::from_secs(10))
-        .send()
-        .await
-        .map_err(|e| AppError::NetworkError(e.to_string()))?;
-
-    let json = response.json::<Value>().await
-        .map_err(|e| AppError::NetworkError(e.to_string()))?;
-
-    Ok(json)
+    netease_get(&client.0, NETEASE_SEARCH_URL, &query).await
 }
 
 #[command]
@@ -101,11 +104,6 @@ pub async fn get_netease_lyrics(
     client: State<'_, AppHttpClient>,
     params: GetLyricsByNeteaseParams,
 ) -> Result<Value, AppError> {
-    let mut headers = HeaderMap::new();
-    headers.insert(REFERER, HeaderValue::from_static("https://music.163.com/"));
-    headers.insert(ORIGIN, HeaderValue::from_static("https://music.163.com"));
-    headers.insert(USER_AGENT, HeaderValue::from_static(DEFAULT_USER_AGENT));
-
     let query = NeteaseLyricQueryParams {
         id: params.id,
         tv: -1,
@@ -115,18 +113,7 @@ pub async fn get_netease_lyrics(
         _nmclfl: 1,
     };
 
-    let response = client.0.get(NETEASE_LYRIC_URL)
-        .headers(headers)
-        .query(&query)
-        .timeout(std::time::Duration::from_secs(10))
-        .send()
-        .await
-        .map_err(|e| AppError::NetworkError(e.to_string()))?;
-
-    let json = response.json::<Value>().await
-        .map_err(|e| AppError::NetworkError(e.to_string()))?;
-
-    Ok(json)
+    netease_get(&client.0, NETEASE_LYRIC_URL, &query).await
 }
 
 #[command]
@@ -141,14 +128,18 @@ pub async fn search_lrclib_lyrics(
         album_name: params.album_name,
     };
 
-    let response = client.0.get(LRCLIB_SEARCH_URL)
+    let response = client
+        .0
+        .get(LRCLIB_SEARCH_URL)
         .query(&query)
         .timeout(std::time::Duration::from_secs(10))
         .send()
         .await
         .map_err(|e| AppError::NetworkError(e.to_string()))?;
 
-    let json = response.json::<Value>().await
+    let json = response
+        .json::<Value>()
+        .await
         .map_err(|e| AppError::NetworkError(e.to_string()))?;
 
     Ok(json)

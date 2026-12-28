@@ -1,8 +1,8 @@
+use reqwest_cookie_store::CookieStoreMutex;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use tauri::async_runtime::JoinHandle;
-use reqwest_cookie_store::CookieStoreMutex;
 
 // Store the dynamic port of our local proxy
 pub struct ProxyPort(pub Arc<Mutex<u16>>);
@@ -48,9 +48,9 @@ pub struct MediaDownloadTaskState {
     pub video_frame_rate: Option<String>,
     pub save_path: Option<String>,
     pub total_bytes: Option<u64>,
-    pub download_progress: Option<u64>,
-    pub merge_progress: Option<u64>,
-    pub convert_progress: Option<u64>,
+    pub download_progress: Option<u8>,
+    pub merge_progress: Option<u8>,
+    pub convert_progress: Option<u8>,
     pub error: Option<String>,
     pub status: String, // "pending", "downloading", "merging", "converting", "completed", "failed"
 }
@@ -76,7 +76,7 @@ pub struct AppSettings {
     pub download_path: Option<String>,
     pub close_window_option: Option<String>,
     #[serde(flatten)]
-    pub extra: std::collections::HashMap<String, serde_json::Value>,
+    pub extra: HashMap<String, serde_json::Value>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -84,25 +84,15 @@ pub struct DownloadOptions {
     pub id: String,
     pub filename: String,
     pub audio_url: String,
-    pub video_url: Option<String>, 
+    pub video_url: Option<String>,
     pub is_lossless: bool,
-}
-
-#[derive(Debug, Serialize, Clone)]
-pub struct DownloadProgress {
-    pub id: String,
-    pub status: String,
-    pub progress: Option<u64>,
-    pub downloaded_bytes: Option<u64>,
-    pub total_bytes: Option<u64>,
-    pub error: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct HttpInvokePayload {
     pub url: String,
     pub params: Option<serde_json::Value>,
-    pub headers: Option<std::collections::HashMap<String, String>>,
+    pub headers: Option<HashMap<String, String>>,
     pub body: Option<serde_json::Value>,
     pub timeout: Option<u64>,
 }

@@ -17,7 +17,7 @@ pub async fn check_file_exists(app: AppHandle, filename: String) -> Result<bool,
 pub async fn start_download(
     app: AppHandle,
     client: State<'_, AppHttpClient>,
-    wbi_store: State<'_, WbiStore>, 
+    wbi_store: State<'_, WbiStore>,
     params: DownloadOptions,
 ) -> Result<serde_json::Value, AppError> {
     spawn_download_task(app, client.0.clone(), WbiStore(wbi_store.0.clone()), params);
@@ -37,23 +37,29 @@ pub async fn add_media_download_task(
     app: AppHandle,
     client: State<'_, AppHttpClient>,
     store: State<'_, TaskStore>,
-    wbi_store: State<'_, WbiStore>, 
+    wbi_store: State<'_, WbiStore>,
     task: MediaDownloadRequest,
 ) -> Result<serde_json::Value, AppError> {
-    let bvid = task.bvid.clone().ok_or(AppError::DatabaseError("Missing bvid".to_string()))?;
-    let cid = task.cid.clone().ok_or(AppError::DatabaseError("Missing cid".to_string()))?;
+    let bvid = task
+        .bvid
+        .clone()
+        .ok_or(AppError::DatabaseError("Missing bvid".to_string()))?;
+    let cid = task
+        .cid
+        .clone()
+        .ok_or(AppError::DatabaseError("Missing cid".to_string()))?;
 
     // Updated: fetch both audio and video urls
     let (audio_url, video_url) = fetch_bili_url(&client.0, &wbi_store, &bvid, &cid).await?;
 
     let is_video_mode = task.output_file_type == "video";
 
-    let ext = if is_video_mode { 
-        "mp4" 
-    } else if task.output_file_type == "mp3" { 
-        "mp3" 
-    } else { 
-        "m4a" 
+    let ext = if is_video_mode {
+        "mp4"
+    } else if task.output_file_type == "mp3" {
+        "mp3"
+    } else {
+        "m4a"
     };
 
     let safe_title: String = task
@@ -107,7 +113,12 @@ pub async fn add_media_download_task(
         is_lossless: task.output_file_type != "mp3",
     };
 
-    let handle = spawn_download_task(app, client.0.clone(), WbiStore(wbi_store.0.clone()), options);
+    let handle = spawn_download_task(
+        app,
+        client.0.clone(),
+        WbiStore(wbi_store.0.clone()),
+        options,
+    );
     store.handles.lock().unwrap().insert(task_id, handle);
 
     Ok(serde_json::json!({ "success": true, "message": "Download started" }))
@@ -127,7 +138,7 @@ pub async fn pause_media_download_task(
     }
 
     let mut updated_task: Option<MediaDownloadTaskState> = None;
-    
+
     {
         let mut tasks = store.tasks.lock().unwrap();
         if let Some(task) = tasks.iter_mut().find(|t| t.id == id) {
@@ -141,7 +152,7 @@ pub async fn pause_media_download_task(
                 updated_task = Some(task.clone());
             }
         }
-        
+
         // Save while lock is still held, but `task` borrow is ended because we exited the if-let scope
         if updated_task.is_some() {
             let _ = store::save_tasks(&app, &tasks);
@@ -162,7 +173,7 @@ pub async fn resume_media_download_task(
     app: AppHandle,
     client: State<'_, AppHttpClient>,
     store: State<'_, TaskStore>,
-    wbi_store: State<'_, WbiStore>, 
+    wbi_store: State<'_, WbiStore>,
     id: String,
 ) -> Result<(), AppError> {
     let task_opt = {
@@ -190,13 +201,19 @@ pub async fn resume_media_download_task(
             serde_json::json!({ "type": "update", "data": [task.clone()] }),
         )?;
 
-        let bvid = task.bvid.ok_or(AppError::DatabaseError("No BVID".to_string()))?;
-        let cid = task.cid.ok_or(AppError::DatabaseError("No CID".to_string()))?;
+        let bvid = task
+            .bvid
+            .ok_or(AppError::DatabaseError("No BVID".to_string()))?;
+        let cid = task
+            .cid
+            .ok_or(AppError::DatabaseError("No CID".to_string()))?;
 
         // Updated fetch call
         let (audio_url, video_url) = fetch_bili_url(&client.0, &wbi_store, &bvid, &cid).await?;
 
-        let filename = task.save_path.ok_or(AppError::DatabaseError("No save path".to_string()))?;
+        let filename = task
+            .save_path
+            .ok_or(AppError::DatabaseError("No save path".to_string()))?;
         let is_video_mode = task.output_file_type == "video";
 
         let options = DownloadOptions {
@@ -207,7 +224,12 @@ pub async fn resume_media_download_task(
             is_lossless: task.output_file_type != "mp3",
         };
 
-        let handle = spawn_download_task(app, client.0.clone(), WbiStore(wbi_store.0.clone()), options);
+        let handle = spawn_download_task(
+            app,
+            client.0.clone(),
+            WbiStore(wbi_store.0.clone()),
+            options,
+        );
         store.handles.lock().unwrap().insert(id, handle);
     }
     Ok(())
@@ -243,7 +265,7 @@ pub async fn cancel_media_download_task(
         // Save to disk
         let _ = store::save_tasks(&app, &tasks);
 
-        let temp_dir = app.path().temp_dir().unwrap().join("biu-downloads");
+        let temp_dir = app.path().temp_dir()?.join("biu-downloads");
         let temp_audio = temp_dir.join(format!("{}.audio.tmp", id));
         let temp_video = temp_dir.join(format!("{}.video.tmp", id));
         let _ = fs::remove_file(temp_audio);

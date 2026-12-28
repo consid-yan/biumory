@@ -1,11 +1,11 @@
+use crate::services::http::construct_client;
 use anyhow::Result;
 use futures_util::StreamExt;
 use reqwest::header::{CONTENT_LENGTH, CONTENT_RANGE, CONTENT_TYPE, RANGE, REFERER};
+use reqwest_cookie_store::CookieStoreMutex;
 use std::sync::{Arc, Mutex};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
-use crate::services::http::construct_client; 
-use reqwest_cookie_store::CookieStoreMutex;
 use tokio::sync::Semaphore;
 
 // --- Helper Functions ---
@@ -21,7 +21,10 @@ fn extract_query_param(request: &str, key: &str) -> Option<String> {
 }
 
 // --- Proxy Server Logic ---
-pub async fn run_proxy_server(port_state: Arc<Mutex<u16>>, cookie_store: Arc<CookieStoreMutex>) -> Result<()> {
+pub async fn run_proxy_server(
+    port_state: Arc<Mutex<u16>>,
+    cookie_store: Arc<CookieStoreMutex>,
+) -> Result<()> {
     // Bind to a random available port on localhost
     let listener = TcpListener::bind("127.0.0.1:0").await?;
     let port = listener.local_addr()?.port();
@@ -37,7 +40,7 @@ pub async fn run_proxy_server(port_state: Arc<Mutex<u16>>, cookie_store: Arc<Coo
 
     loop {
         if let Ok((mut socket, _)) = listener.accept().await {
-            let permit = semaphore.clone().acquire_owned().await.unwrap();
+            let permit = semaphore.clone().acquire_owned().await?;
             let client_clone = client.clone();
             tokio::spawn(async move {
                 let _permit = permit;
@@ -61,7 +64,7 @@ pub async fn run_proxy_server(port_state: Arc<Mutex<u16>>, cookie_store: Arc<Coo
                     let referer_url = extract_query_param(&request_str, "referer=");
 
                     if let Some(url) = target_url {
-                        let decoded_url = 
+                        let decoded_url =
                             urlencoding::decode(&url).unwrap_or(std::borrow::Cow::Borrowed(&url));
                         let decoded_referer = if let Some(r) = referer_url {
                             urlencoding::decode(&r)

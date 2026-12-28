@@ -51,7 +51,10 @@ pub async fn set_cookie(
 
     // Construct Set-Cookie header string matching the reference implementation:
     // domain: ".bilibili.com", path: "/", secure: true, sameSite: "no_restriction" (None)
-    let mut cookie_str = format!("{}={}; Domain=.bilibili.com; Path=/; Secure; SameSite=None", name, value);
+    let mut cookie_str = format!(
+        "{}={}; Domain=.bilibili.com; Path=/; Secure; SameSite=None",
+        name, value
+    );
 
     // Handle expiration (flushStore reference implies persistence, expiration handles validity)
     if let Some(exp) = expiration_date {
@@ -59,7 +62,7 @@ pub async fn set_cookie(
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap_or_default()
             .as_secs() as i64;
-        
+
         let max_age = exp - now;
         if max_age > 0 {
             cookie_str.push_str(&format!("; Max-Age={}", max_age));
@@ -70,7 +73,8 @@ pub async fn set_cookie(
     {
         let mut store = cookie_store.0.lock().unwrap();
         // We use parse() to handle all the attributes (Domain, Path, etc.) correctly
-        store.parse(&cookie_str, &url)
+        store
+            .parse(&cookie_str, &url)
             .map_err(|e| AppError::NetworkError(format!("Failed to parse cookie: {}", e)))?;
     }
 
@@ -119,9 +123,7 @@ pub async fn wbi_sign_params(
 }
 
 #[tauri::command]
-pub async fn set_proxy_settings(
-    settings: ProxySettings,
-) -> Result<(), AppError> {
+pub async fn set_proxy_settings(settings: ProxySettings) -> Result<(), AppError> {
     // For now, just acknowledge the settings were received.
     // Full proxy implementation would require rebuilding the HTTP client
     // with proxy configuration. This is a placeholder that prevents errors.

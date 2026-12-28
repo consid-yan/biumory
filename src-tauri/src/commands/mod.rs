@@ -54,14 +54,7 @@ pub fn get_handlers() -> impl Fn(Invoke) -> bool {
         system::get_fonts,
         system::open_directory,
         system::show_file_in_folder,
-        window::switch_to_mini,
-        window::switch_to_main,
         window::toggle_mini_player,
-        window::minimize_window,
         window::toggle_maximize_window,
-        window::close_window,
-        window::is_maximized,
-        window::is_full_screen,
-        window::update_playback_state,
     ]
 }

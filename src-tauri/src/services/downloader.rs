@@ -8,11 +8,14 @@ use reqwest::header::{HeaderMap, RANGE, REFERER, USER_AGENT};
 use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
+use std::time::{Duration, Instant};
 use tauri::async_runtime::JoinHandle;
 use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_shell::process::CommandEvent;
 use tauri_plugin_shell::ShellExt;
 use tokio::io::AsyncWriteExt;
+
+const NOTIFY_INTERVAL: Duration = Duration::from_millis(100);
 
 // Updated to return (AudioUrl, Option<VideoUrl>)
 pub async fn fetch_bili_url(
@@ -107,9 +110,9 @@ async fn download_task_runner(
     let download_dir = PathBuf::from(settings.download_path.unwrap_or_default());
     fs::create_dir_all(&download_dir)?;
     let output_path = download_dir.join(&params.filename);
-    let temp_dir = app.path().temp_dir().unwrap().join("biu-downloads");
+    let temp_dir = app.path().temp_dir()?.join("biu-downloads");
     fs::create_dir_all(&temp_dir)?;
-    
+
     // Separate temp paths
     let temp_audio_path = temp_dir.join(format!("{}.audio.tmp", params.id));
     let temp_video_path = temp_dir.join(format!("{}.video.tmp", params.id));
@@ -122,23 +125,7 @@ async fn download_task_runner(
 
     // Closure to update both UI events and Backend State
     let update_status =
-        |status: &str,
-         progress: Option<u64>,
-         downloaded: Option<u64>,
-         total: Option<u64>,
-         error: Option<String>| {
-            // UI Event
-            let _ = app_handle.emit(
-                "download:progress",
-                DownloadProgress {
-                    id: options_clone.clone(),
-                    status: status.to_string(),
-                    progress,
-                    downloaded_bytes: downloaded,
-                    total_bytes: total,
-                    error: error.clone(),
-                },
-            );
+        |status: &str, progress: Option<u8>, total: Option<u64>, error: Option<String>| {
             // Store Update
             if let Some(store) = app_handle.try_state::<TaskStore>() {
                 let mut tasks = store.tasks.lock().unwrap();
@@ -146,9 +133,8 @@ async fn download_task_runner(
                 let mut should_save = false;
 
                 if let Some(t) = tasks.iter_mut().find(|t| t.id == options_clone) {
-                    
                     // Race Condition Fix:
-                    // If the user has paused the task (status="paused"), we should not overwrite it 
+                    // If the user has paused the task (status="paused"), we should not overwrite it
                     // with a running status (like "downloading") from the dying thread.
                     if t.status.ends_with("Paused") {
                         return;
@@ -156,7 +142,7 @@ async fn download_task_runner(
 
                     let old_status = t.status.clone();
                     t.status = status.to_string();
-                    
+
                     if let Some(p) = progress {
                         // If converting, update convert_progress specific field
                         if status == "converting" || status == "merging" {
@@ -186,12 +172,12 @@ async fn download_task_runner(
                             handles.remove(&options_clone);
                         }
                     }
-                    
+
                     // Check if we need to save to disk
                     if t.status != old_status || status == "completed" || status == "failed" {
                         should_save = true;
                     }
-                    
+
                     // Clone for emit
                     updated_task = Some(t.clone());
                 }
@@ -213,7 +199,7 @@ async fn download_task_runner(
 
     // Helper closure to download a specific stream
     // We can't use a closure easily with async await inside borrowing rules, so we iterate manually.
-    
+
     let mut downloads = Vec::new();
     // If video URL exists, we download it.
     if let Some(v_url) = &video_url {
@@ -224,7 +210,7 @@ async fn download_task_runner(
 
     // For simplicity, we just download sequentially and don't track aggregate progress perfectly
     // (the UI will jump 0-100 for video then 0-100 for audio if we don't handle it, but that's acceptable for now)
-    
+
     for (url, path) in downloads {
         let mut start_byte = 0;
         if path.exists() {
@@ -242,13 +228,7 @@ async fn download_task_runner(
 
         let res = client.get(&url).headers(headers).send().await?;
         if !res.status().is_success() {
-            update_status(
-                "failed",
-                None,
-                None,
-                None,
-                Some(format!("HTTP {}", res.status())),
-            );
+            update_status("failed", None, None, Some(format!("HTTP {}", res.status())));
             return Ok(());
         }
         let total_size = res.content_length().map(|l| l + start_byte);
@@ -261,28 +241,43 @@ async fn download_task_runner(
         let mut downloaded = start_byte;
 
         // Reset progress for this file
-        update_status("downloading", Some(0), Some(downloaded), total_size, None);
+        update_status("downloading", Some(0), total_size, None);
+        let mut last_notified_progress: u8 = 0;
+        let mut last_notified_at = Instant::now();
 
         while let Some(item) = stream.next().await {
-            if let Ok(chunk) = item {
-                file.write_all(&chunk).await?;
-                downloaded += chunk.len() as u64;
-                let pct = if let Some(total) = total_size {
-                    (downloaded as f64 / total as f64 * 100.0) as u64
-                } else {
-                    0
-                };
-                // Only update occasionally or on every chunk? Every chunk is fine for now.
-                update_status("downloading", Some(pct), Some(downloaded), total_size, None);
-            } else {
-                break;
+            let chunk = match item {
+                Ok(chunk) => chunk,
+                Err(e) => {
+                    let error = e.to_string();
+                    update_status("failed", None, total_size, Some(error.clone()));
+
+                    return Err(AppError::NetworkError(error));
+                }
+            };
+
+            file.write_all(&chunk).await?;
+            downloaded += chunk.len() as u64;
+
+            let pct: u8 = match total_size {
+                Some(total) if total > 0 => {
+                    ((downloaded as u128 * 100) / total as u128).min(100) as u8
+                }
+                _ => 0,
+            };
+
+            if should_notify_progress(pct, last_notified_progress, last_notified_at.elapsed()) {
+                update_status("downloading", Some(pct), total_size, None);
+
+                last_notified_progress = pct;
+                last_notified_at = Instant::now();
             }
         }
     }
 
     // Merging/Converting Logic
-    update_status("merging", Some(0), None, None, None);
-    
+    update_status("merging", Some(0), None, None);
+
     // Case 1: Video + Audio (Merge)
     if video_url.is_some() {
         let shell = app_handle.shell();
@@ -300,19 +295,22 @@ async fn download_task_runner(
 
         let output = cmd.output().await.map_err(|e| AppError::ShellError(e))?;
         if !output.status.success() {
-             update_status(
+            update_status(
                 "failed",
-                None,
                 None,
                 None,
                 Some("FFmpeg merge failed".to_string()),
             );
             return Ok(());
         }
-        
+
         // Clean up
-        if temp_video_path.exists() { let _ = fs::remove_file(&temp_video_path); }
-        if temp_audio_path.exists() { let _ = fs::remove_file(&temp_audio_path); }
+        if temp_video_path.exists() {
+            let _ = fs::remove_file(&temp_video_path);
+        }
+        if temp_audio_path.exists() {
+            let _ = fs::remove_file(&temp_audio_path);
+        }
 
     // Case 2: Audio Only (M4A -> Rename, MP3 -> Convert)
     } else {
@@ -324,7 +322,7 @@ async fn download_task_runner(
             }
         } else {
             // Convert to MP3
-            update_status("converting", Some(0), None, None, None);
+            update_status("converting", Some(0), None, None);
             let shell = app_handle.shell();
             let cmd = shell.command("ffmpeg").args(&[
                 "-y",
@@ -340,27 +338,32 @@ async fn download_task_runner(
 
             // Reuse the existing parsing logic or simple output wait
             // For simplicity and robustness, using output() here as well or the previous stream logic.
-            // Using the previous stream logic for progress bars is better, but to save space I'll use output() or simple wait 
-            // since the previous code block for parsing was quite long. 
+            // Using the previous stream logic for progress bars is better, but to save space I'll use output() or simple wait
+            // since the previous code block for parsing was quite long.
             // I'll stick to the original parsing logic for MP3 conversion to keep features parity?
             // Actually, let's reuse the simple command wait for reliability in this fix.
-            
-            let (mut rx, mut _child) = cmd.spawn().map_err(|e| AppError::ShellError(e))?;
-            
+
+            let (mut rx, _child) = cmd.spawn().map_err(|e| AppError::ShellError(e))?;
+
             // Re-implement basic progress parsing or just wait
-             while let Some(event) = rx.recv().await {
+            while let Some(event) = rx.recv().await {
                 match event {
                     CommandEvent::Terminated(payload) => {
-                         if let Some(code) = payload.code {
+                        if let Some(code) = payload.code {
                             if code != 0 {
-                                update_status("failed", None, None, None, Some(format!("FFmpeg exited with code {}", code)));
+                                update_status(
+                                    "failed",
+                                    None,
+                                    None,
+                                    Some(format!("FFmpeg exited with code {}", code)),
+                                );
                                 return Ok(());
                             }
                         }
-                    },
+                    }
                     _ => {}
                 }
-             }
+            }
 
             if temp_audio_path.exists() {
                 let _ = fs::remove_file(&temp_audio_path);
@@ -368,7 +371,7 @@ async fn download_task_runner(
         }
     }
 
-    update_status("completed", Some(100), None, None, None);
+    update_status("completed", Some(100), None, None);
     Ok(())
 }
 
@@ -382,4 +385,8 @@ fn parse_ffmpeg_time(time_str: &str) -> Option<f64> {
     } else {
         None
     }
+}
+
+fn should_notify_progress(current: u8, previous: u8, elapsed: Duration) -> bool {
+    current != previous && elapsed >= NOTIFY_INTERVAL
 }
