@@ -13,10 +13,7 @@ pub fn get_settings_path(app: &AppHandle) -> PathBuf {
 }
 
 pub fn get_tasks_path(app: &AppHandle) -> PathBuf {
-    app.path()
-        .app_config_dir()
-        .unwrap()
-        .join("tasks.json")
+    app.path().app_config_dir().unwrap().join("tasks.json")
 }
 
 // Helper to get the system default download directory safely
@@ -34,8 +31,8 @@ pub fn load_settings(app: &AppHandle) -> Result<AppSettings, AppError> {
         let reader = std::io::BufReader::new(file);
 
         // Read as raw Value first to handle structural mismatch (frontend wraps in "appSettings")
-        let val: serde_json::Value = serde_json::from_reader(reader)
-            .map_err(|e| AppError::DatabaseError(e.to_string()))?;
+        let val: serde_json::Value =
+            serde_json::from_reader(reader).map_err(|e| AppError::DatabaseError(e.to_string()))?;
 
         // Extract the actual settings object if wrapped, otherwise use root
         let settings_val = val.get("appSettings").unwrap_or(&val);
@@ -44,7 +41,12 @@ pub fn load_settings(app: &AppHandle) -> Result<AppSettings, AppError> {
             .map_err(|e| AppError::DatabaseError(e.to_string()))?;
 
         // FIX: If download_path is None or empty, fallback to system default
-        if settings.download_path.as_ref().map(|s| s.trim().is_empty()).unwrap_or(true) {
+        if settings
+            .download_path
+            .as_ref()
+            .map(|s| s.trim().is_empty())
+            .unwrap_or(true)
+        {
             settings.download_path = Some(get_default_download_dir(app));
         }
 
@@ -62,12 +64,15 @@ pub fn load_tasks(app: &AppHandle) -> Result<Vec<MediaDownloadTaskState>, AppErr
     if path.exists() {
         let file = File::open(path)?;
         let reader = std::io::BufReader::new(file);
-        let mut tasks: Vec<MediaDownloadTaskState> = serde_json::from_reader(reader)
-            .map_err(|e| AppError::DatabaseError(e.to_string()))?;
+        let mut tasks: Vec<MediaDownloadTaskState> =
+            serde_json::from_reader(reader).map_err(|e| AppError::DatabaseError(e.to_string()))?;
 
         // Reset active statuses to paused on load (since the app was restarted)
         for task in &mut tasks {
-            if task.status == "downloading" || task.status == "merging" || task.status == "converting" {
+            if task.status == "downloading"
+                || task.status == "merging"
+                || task.status == "converting"
+            {
                 task.status = "paused".to_string();
             }
         }

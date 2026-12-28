@@ -1,8 +1,8 @@
 use crate::error::AppError;
 use crate::state::models::{AppHttpClient, HttpInvokePayload};
-use reqwest_cookie_store::{CookieStore, CookieStoreMutex};
 use reqwest::header::{HeaderMap, HeaderName, CONTENT_TYPE};
 use reqwest::{Client, Method};
+use reqwest_cookie_store::{CookieStore, CookieStoreMutex};
 use serde_json;
 use std::fs::File;
 use std::io::BufReader;
@@ -29,7 +29,9 @@ pub fn construct_client(cookie_store: Arc<CookieStoreMutex>) -> Client {
 /// 3. Injects store
 pub fn build_client(app: &AppHandle) -> Result<(Client, Arc<CookieStoreMutex>), AppError> {
     // 1. Locate the Config Directory
-    let app_data_dir = app.path().app_local_data_dir()
+    let app_data_dir = app
+        .path()
+        .app_local_data_dir()
         .map_err(|e| AppError::TauriError(e))?;
 
     if !app_data_dir.exists() {
@@ -58,7 +60,9 @@ pub fn build_client(app: &AppHandle) -> Result<(Client, Arc<CookieStoreMutex>), 
 
 /// Save cookies to disk
 pub fn save_cookies(app: &AppHandle, store: &Arc<CookieStoreMutex>) -> Result<(), AppError> {
-    let app_data_dir = app.path().app_local_data_dir()
+    let app_data_dir = app
+        .path()
+        .app_local_data_dir()
         .map_err(|e| AppError::TauriError(e))?;
     let cookie_path = app_data_dir.join("cookies.json");
 
@@ -76,8 +80,8 @@ pub async fn make_request(
     body: Option<serde_json::Value>,
     options: Option<HttpInvokePayload>,
 ) -> Result<serde_json::Value, AppError> {
-    let req_method =
-        Method::from_str(&method.to_uppercase()).map_err(|e| AppError::NetworkError(e.to_string()))?;
+    let req_method = Method::from_str(&method.to_uppercase())
+        .map_err(|e| AppError::NetworkError(e.to_string()))?;
     let mut req = client.0.request(req_method, &url);
     let mut is_form = false;
 
@@ -117,8 +121,14 @@ pub async fn make_request(
         }
     }
 
-    let res = req.send().await.map_err(|e| AppError::NetworkError(e.to_string()))?;
-    let text_res = res.text().await.map_err(|e| AppError::NetworkError(e.to_string()))?;
+    let res = req
+        .send()
+        .await
+        .map_err(|e| AppError::NetworkError(e.to_string()))?;
+    let text_res = res
+        .text()
+        .await
+        .map_err(|e| AppError::NetworkError(e.to_string()))?;
 
     match serde_json::from_str::<serde_json::Value>(&text_res) {
         Ok(json) => Ok(json),

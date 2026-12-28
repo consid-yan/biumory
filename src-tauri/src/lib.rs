@@ -2,7 +2,7 @@ use anyhow::Result;
 use std::sync::{Arc, Mutex};
 use tauri::{
     menu::{Menu, MenuItem},
-    tray::{MouseButton, TrayIconBuilder, TrayIconEvent},
+    tray::{MouseButton, TrayIconEvent},
     Emitter, Manager, RunEvent, WebviewWindow,
 };
 
@@ -13,11 +13,8 @@ pub mod state;
 
 use crate::commands::store::load_settings;
 use crate::services::{http, proxy::run_proxy_server};
-use crate::state::models::AppSettings;
 use error::AppError;
-use state::models::{
-    AppCookieStore, AppHttpClient, ProxyPort, TaskStore, WbiKeysCache, WbiStore,
-};
+use state::models::{AppCookieStore, AppHttpClient, ProxyPort, TaskStore, WbiKeysCache, WbiStore};
 
 fn toggle_window_visibility(window: &WebviewWindow) {
     if window.is_visible().unwrap_or(false) {
@@ -44,10 +41,10 @@ pub fn run() -> Result<(), AppError> {
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(
             tauri_plugin_log::Builder::new()
-                .level(tauri_plugin_log::log::LevelFilter::Info)
+                .level(log::LevelFilter::Info)
                 .filter(|metadata| {
                     !(metadata.target() == "font_kit::loaders::freetype"
-                        && metadata.level() == tauri_plugin_log::log::Level::Warn)
+                        && metadata.level() == log::Level::Warn)
                 })
                 .build(),
         )
@@ -99,8 +96,7 @@ pub fn run() -> Result<(), AppError> {
             tauri::async_runtime::spawn(async move {
                 loop {
                     tokio::time::sleep(tokio::time::Duration::from_secs(60)).await;
-                    if let Err(e) =
-                        http::save_cookies(&app_handle_for_save, &cookie_store_for_save)
+                    if let Err(e) = http::save_cookies(&app_handle_for_save, &cookie_store_for_save)
                     {
                         log::error!("Background cookie save failed: {}", e);
                     }
@@ -130,8 +126,7 @@ pub fn run() -> Result<(), AppError> {
                 MenuItem::with_id(app, "play_pause", "Play/Pause", true, None::<&str>)?;
             let prev_i = MenuItem::with_id(app, "prev", "Previous", true, None::<&str>)?;
             let next_i = MenuItem::with_id(app, "next", "Next", true, None::<&str>)?;
-            let show_hide_i =
-                MenuItem::with_id(app, "show_hide", "Show/Hide", true, None::<&str>)?;
+            let show_hide_i = MenuItem::with_id(app, "show_hide", "Show/Hide", true, None::<&str>)?;
             let quit_i = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
 
             // 2. Build the Menu
@@ -142,41 +137,41 @@ pub fn run() -> Result<(), AppError> {
 
             // 3. Configure the Tray
             let _tray = tauri::tray::TrayIconBuilder::with_id("main") // Changed from .new() to .with_id("main")
-    .menu(&menu)
-    .icon(app.default_window_icon().unwrap().clone())
-    .on_menu_event(|app, event| match event.id().as_ref() {
-        "play_pause" => {
-            let _ = app.emit("player:toggle", ());
-        }
-        "prev" => {
-            let _ = app.emit("player:prev", ());
-        }
-        "next" => {
-            let _ = app.emit("player:next", ());
-        }
-        "show_hide" => {
-            if let Some(window) = app.get_webview_window("main") {
-                toggle_window_visibility(&window);
-            }
-        }
-        "quit" => {
-            app.exit(0);
-        }
-        _ => {}
-    })
-    .on_tray_icon_event(|tray, event| {
-        if let TrayIconEvent::Click {
-            button: MouseButton::Left,
-            ..
-        } = event
-        {
-            let app = tray.app_handle();
-            if let Some(window) = app.get_webview_window("main") {
-                toggle_window_visibility(&window);
-            }
-        }
-    })
-    .build(app)?;
+                .menu(&menu)
+                .icon(app.default_window_icon().unwrap().clone())
+                .on_menu_event(|app, event| match event.id().as_ref() {
+                    "play_pause" => {
+                        let _ = app.emit("player:toggle", ());
+                    }
+                    "prev" => {
+                        let _ = app.emit("player:prev", ());
+                    }
+                    "next" => {
+                        let _ = app.emit("player:next", ());
+                    }
+                    "show_hide" => {
+                        if let Some(window) = app.get_webview_window("main") {
+                            toggle_window_visibility(&window);
+                        }
+                    }
+                    "quit" => {
+                        app.exit(0);
+                    }
+                    _ => {}
+                })
+                .on_tray_icon_event(|tray, event| {
+                    if let TrayIconEvent::Click {
+                        button: MouseButton::Left,
+                        ..
+                    } = event
+                    {
+                        let app = tray.app_handle();
+                        if let Some(window) = app.get_webview_window("main") {
+                            toggle_window_visibility(&window);
+                        }
+                    }
+                })
+                .build(app)?;
 
             Ok(())
         })

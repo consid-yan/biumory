@@ -13,7 +13,6 @@ import { stripHtml } from "@/common/utils/str";
 import { formatUrlProtocol } from "@/common/utils/url";
 import { getAudioSongInfo } from "@/service/audio-song-info";
 import { getWebInterfaceView } from "@/service/web-interface-view";
-import { tauriAdapter } from "@/utils/tauri-adapter";
 
 import { usePlayProgress } from "./play-progress";
 
@@ -212,10 +211,6 @@ export const audio = createAudio();
 const updatePlaybackState = () => {
   if ("mediaSession" in navigator) {
     navigator.mediaSession.playbackState = audio.paused ? "paused" : "playing";
-  }
-
-  if (tauriAdapter && tauriAdapter.updatePlaybackState) {
-    tauriAdapter.updatePlaybackState(!audio.paused);
   }
 };
 

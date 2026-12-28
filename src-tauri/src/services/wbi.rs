@@ -7,9 +7,9 @@ use std::collections::HashMap;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 const MIXIN_KEY_ENC_TAB: [usize; 64] = [
-    46, 47, 18, 2, 53, 8, 23, 32, 15, 50, 10, 31, 58, 3, 45, 35, 27, 43, 5, 49, 33, 9, 42, 19, 29, 28, 14, 39, 12, 38, 41,
-    13, 37, 48, 7, 16, 24, 55, 40, 61, 26, 17, 0, 1, 60, 51, 30, 4, 22, 25, 54, 21, 56, 59, 6, 63, 57, 62, 11, 36, 20, 34,
-    44, 52,
+    46, 47, 18, 2, 53, 8, 23, 32, 15, 50, 10, 31, 58, 3, 45, 35, 27, 43, 5, 49, 33, 9, 42, 19, 29,
+    28, 14, 39, 12, 38, 41, 13, 37, 48, 7, 16, 24, 55, 40, 61, 26, 17, 0, 1, 60, 51, 30, 4, 22, 25,
+    54, 21, 56, 59, 6, 63, 57, 62, 11, 36, 20, 34, 44, 52,
 ];
 
 fn get_mixin_key(orig: &str) -> String {
@@ -31,7 +31,10 @@ async fn get_wbi_keys(client: &Client, store: &WbiStore) -> Result<(String, Stri
             .unwrap()
             .as_secs();
         // Use cached keys if they exist and are less than 24 hours old
-        if !cache.img_key.is_empty() && !cache.sub_key.is_empty() && (now - cache.last_fetch < 86400) {
+        if !cache.img_key.is_empty()
+            && !cache.sub_key.is_empty()
+            && (now - cache.last_fetch < 86400)
+        {
             return Ok((cache.img_key.clone(), cache.sub_key.clone()));
         }
     }
@@ -53,8 +56,14 @@ async fn get_wbi_keys(client: &Client, store: &WbiStore) -> Result<(String, Stri
     // 3. Extract Keys
     if let Some(data) = json.get("data") {
         if let Some(wbi_img) = data.get("wbi_img") {
-            let img_url = wbi_img.get("img_url").and_then(|v| v.as_str()).unwrap_or("");
-            let sub_url = wbi_img.get("sub_url").and_then(|v| v.as_str()).unwrap_or("");
+            let img_url = wbi_img
+                .get("img_url")
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+            let sub_url = wbi_img
+                .get("sub_url")
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
 
             let img_key = img_url
                 .split('/')
@@ -87,7 +96,9 @@ async fn get_wbi_keys(client: &Client, store: &WbiStore) -> Result<(String, Stri
         }
     }
 
-    Err(AppError::NetworkError("Failed to fetch WBI keys".to_string()))
+    Err(AppError::NetworkError(
+        "Failed to fetch WBI keys".to_string(),
+    ))
 }
 
 pub async fn sign_params(
@@ -101,7 +112,7 @@ pub async fn sign_params(
         .duration_since(UNIX_EPOCH)
         .unwrap()
         .as_secs();
-    
+
     // Add wts
     params.insert("wts".to_string(), curr_time.to_string());
 

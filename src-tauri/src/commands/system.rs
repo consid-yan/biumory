@@ -47,7 +47,7 @@ pub async fn select_directory(app: AppHandle) -> Result<Option<String>, AppError
 }
 
 #[tauri::command]
-pub async fn select_file(app: tauri::AppHandle) -> Result<Option<String>, AppError> {
+pub async fn select_file(app: AppHandle) -> Result<Option<String>, AppError> {
     use tauri_plugin_dialog::DialogExt;
     // pick_file() allows the user to select a single file
     let file_path = app.dialog().file().blocking_pick_file();

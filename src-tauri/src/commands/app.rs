@@ -19,7 +19,9 @@ pub async fn check_app_update(_app: AppHandle) -> Result<serde_json::Value, AppE
 
 #[tauri::command]
 pub async fn download_app_update() -> Result<(), AppError> {
-    Err(AppError::NetworkError("Auto-update not configured".to_string()))
+    Err(AppError::NetworkError(
+        "Auto-update not configured".to_string(),
+    ))
 }
 
 #[tauri::command]
@@ -29,6 +31,9 @@ pub async fn quit_and_install(app: AppHandle) {
 
 #[tauri::command]
 pub async fn open_installer_directory(app: AppHandle) -> Result<bool, AppError> {
-    let path = app.path().download_dir().map_err(|e| AppError::TauriError(e))?;
+    let path = app
+        .path()
+        .download_dir()
+        .map_err(|e| AppError::TauriError(e))?;
     system::open_directory(app, Some(path.to_string_lossy().to_string())).await
 }
